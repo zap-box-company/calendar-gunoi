@@ -3,7 +3,7 @@
 ## Pași pentru publicare
 
 Fișiere pregătite:
-- `release/CalendarGunoi-v1.4.0-6.aab` – pachetul pentru Play (semnat cu aceeași cheie ca APK-urile de pe GitHub)
+- `release/CalendarGunoi-v1.4.1-7.aab` – pachetul pentru Play (semnat cu aceeași cheie ca APK-urile de pe GitHub)
 - `store/graphics/icon-512.png` – iconița aplicației (512×512)
 - `store/graphics/feature-graphic.png` – grafica prezentată (1024×500)
 
@@ -36,13 +36,13 @@ Fișiere pregătite:
 **Titlu (max 30):** Program Gunoi Sâncraiu
 
 **Descriere scurtă (max 80):**
-Programul gunoiului pe strada ta din Sâncraiu de Mureș, cu mementouri.
+Programul gunoiului pe strada ta din Sâncraiu de Mureș și Nazna, cu mementouri.
 
 **Descriere completă:**
 ⚠️ Aplicație neoficială. Nu reprezintă și nu este afiliată Primăriei Sâncraiu de Mureș, operatorului de salubritate sau vreunei instituții publice.
 Sursa oficială a programului de colectare: https://sancraiums.ro/program-de-colectare-deseuri-sancraiu-de-mures/
 
-Nu mai uita să scoți pubela! Calendar Gunoi îți arată când se ridică gunoiul pe strada ta din Sâncraiu de Mureș și îți amintește la timp.
+Nu mai uita să scoți pubela! Calendar Gunoi îți arată când se ridică gunoiul pe strada ta din comuna Sâncraiu de Mureș (satele Sâncraiu de Mureș și Nazna) și îți amintește la timp.
 
 • Alegi strada o singură dată – aplicația știe zona și programul (toate cele 5 zone ale comunei)
 • Următoarea ridicare, cu numărătoare inversă
@@ -64,13 +64,13 @@ Aplicația este realizată de un locuitor al comunei. Datele provin din „Calen
 **Title:** Program Gunoi Sâncraiu
 
 **Short description:**
-Bin pickup days for your street in Sâncraiu de Mureș, with reminders.
+Bin pickup days for your street in Sâncraiu de Mureș and Nazna, with reminders.
 
 **Full description:**
 ⚠️ Unofficial app. It does not represent and is not affiliated with the Sâncraiu de Mureș town hall, the waste collection operator or any government entity.
 Official source of the collection schedule: https://sancraiums.ro/program-de-colectare-deseuri-sancraiu-de-mures/
 
-Never forget the bins again! Calendar Gunoi shows when waste is collected on your street in Sâncraiu de Mureș and reminds you in time.
+Never forget the bins again! Calendar Gunoi shows when waste is collected on your street in the Sâncraiu de Mureș commune (the villages of Sâncraiu de Mureș and Nazna) and reminds you in time.
 
 • Pick your street once – the app knows your zone and schedule (all 5 zones of the commune)
 • Next pickup with a countdown

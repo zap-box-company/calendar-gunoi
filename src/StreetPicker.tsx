@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   SectionList,
@@ -10,7 +11,8 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LOCATION, fromKey } from './data/schedule';
+import { OFFICIAL_SOURCE_URL } from './config';
+import { AREA, fromKey } from './data/schedule';
 import { Street, matchesStreet, useData } from './data/sectors';
 import { Lang, strings } from './i18n';
 import { Theme } from './theme';
@@ -88,9 +90,15 @@ export default function StreetPicker({ theme, lang, onLangChange, mode, initial,
             </View>
             <Text style={styles.title}>{s.welcomeTitle}</Text>
             <Text style={styles.subtitle}>
-              Calendar Gunoi · {LOCATION}
+              Calendar Gunoi · {AREA}
             </Text>
             <Text style={styles.body}>{s.welcomeText}</Text>
+            <Text style={styles.disclaimer}>
+              {s.unofficialNote}{' '}
+              <Text style={styles.disclaimerLink} onPress={() => Linking.openURL(OFFICIAL_SOURCE_URL)}>
+                {s.officialSource} ↗
+              </Text>
+            </Text>
           </>
         ) : (
           <Text style={styles.title}>{s.changeStreet}</Text>
@@ -177,6 +185,8 @@ function makeStyles(t: Theme) {
     title: { fontSize: 28, fontWeight: '800', color: t.text, marginTop: 12 },
     subtitle: { fontSize: 13, color: t.primary, fontWeight: '600', marginTop: 2 },
     body: { fontSize: 15, color: t.textMuted, marginTop: 8, lineHeight: 21 },
+    disclaimer: { fontSize: 12, color: t.textMuted, marginTop: 8, lineHeight: 17 },
+    disclaimerLink: { color: t.primary, fontWeight: '600' },
     search: {
       marginTop: 16,
       marginBottom: 4,

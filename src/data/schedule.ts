@@ -8,6 +8,8 @@ export type WasteType = 'residual' | 'plastic' | 'paper' | 'glass';
 export const WASTE_TYPES: WasteType[] = ['residual', 'plastic', 'paper', 'glass'];
 
 export const LOCATION = 'Sâncraiu de Mureș';
+/** Zona acoperită, afișată în aplicație: calendarul oficial e pentru toată comuna (satele Sâncraiu de Mureș și Nazna). */
+export const AREA = 'Sâncraiu de Mureș · Nazna';
 
 export type DateKey = string; // „2026-10-01”
 

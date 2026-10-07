@@ -64,6 +64,7 @@ interface Strings {
   cancel: string;
   welcomeTitle: string;
   welcomeText: string;
+  unofficialNote: string;
   chooseStreet: string;
   searchStreet: string;
   noStreetFound: string;
@@ -189,6 +190,7 @@ const ro: Strings = {
   cancel: 'Anulează',
   welcomeTitle: 'Bun venit!',
   welcomeText: 'Alege strada ta ca să vezi programul de ridicare a gunoiului și să primești mementouri.',
+  unofficialNote: 'Aplicație neoficială – nu reprezintă Primăria sau vreo instituție publică.',
   chooseStreet: 'Alege strada',
   searchStreet: 'Caută strada…',
   noStreetFound: 'Nicio stradă găsită.',
@@ -231,7 +233,7 @@ const ro: Strings = {
   appVersion: (v) => `Versiunea aplicației ${v}`,
   privacy: 'Politica de confidențialitate',
   shareApp: 'Trimite aplicația unui vecin',
-  shareAppMessage: (url) => `Calendarul gunoiului pentru Sâncraiu de Mureș, cu mementouri: ${url}`,
+  shareAppMessage: (url) => `Calendarul gunoiului pentru comuna Sâncraiu de Mureș (Sâncraiu și Nazna), cu mementouri: ${url}`,
   close: 'Închide',
   widgetNoStreet: 'Deschide aplicația și alege strada',
   widgetNone: 'Nicio ridicare programată',
@@ -312,6 +314,7 @@ const en: Strings = {
   cancel: 'Cancel',
   welcomeTitle: 'Welcome!',
   welcomeText: 'Choose your street to see your waste pickup schedule and get reminders.',
+  unofficialNote: 'Unofficial app – it does not represent the town hall or any government entity.',
   chooseStreet: 'Choose your street',
   searchStreet: 'Search street…',
   noStreetFound: 'No street found.',
@@ -354,7 +357,7 @@ const en: Strings = {
   appVersion: (v) => `App version ${v}`,
   privacy: 'Privacy policy',
   shareApp: 'Share the app with a neighbour',
-  shareAppMessage: (url) => `Waste pickup calendar for Sâncraiu de Mureș, with reminders: ${url}`,
+  shareAppMessage: (url) => `Waste pickup calendar for the Sâncraiu de Mureș commune (Sâncraiu and Nazna), with reminders: ${url}`,
   close: 'Close',
   widgetNoStreet: 'Open the app and choose your street',
   widgetNone: 'No pickups scheduled',

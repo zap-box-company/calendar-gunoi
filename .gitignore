@@ -57,3 +57,4 @@ store/*.pem
 
 # Capturile de ecran pentru Play arată strada utilizatorului – rămân locale
 store/graphics/Screenshot_*
+store/graphics/play-*/
