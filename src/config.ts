@@ -12,6 +12,9 @@ export const PRIVACY_URL = `${SITE_URL}/privacy.html`;
 /** Pagina de descărcare, trimisă vecinilor. */
 export const DOWNLOAD_URL = `${SITE_URL}/`;
 
+/** Pagina aplicației în Google Play; aici duce butonul „Actualizează”. */
+export const PLAY_URL = 'https://play.google.com/store/apps/details?id=ro.sancraiu.calendargunoi';
+
 /** Sursa oficială a programului: pagina Primăriei Sâncraiu de Mureș (cerută de Google Play). */
 export const OFFICIAL_SOURCE_URL = 'https://sancraiums.ro/program-de-colectare-deseuri-sancraiu-de-mures/';
 

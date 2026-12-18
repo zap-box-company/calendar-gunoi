@@ -14,6 +14,7 @@
     "expo-localization": "~57.0.2",
     "expo-notifications": "~57.0.21",
     "expo-sharing": "~57.0.22",
+    "expo-splash-screen": "~57.0.12",
     "expo-status-bar": "~57.0.1",
     "expo-system-ui": "~57.0.4",
     "expo-task-manager": "~57.0.21",
@@ -24,6 +25,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~57.0.2",
     "qrcode": "^1.5.4",
     "typescript": "~6.0.3"
   },
@@ -38,7 +41,10 @@
     "qr": "node scripts/make-qr.js",
     "build:aab:win": "powershell -ExecutionPolicy Bypass -File scripts/build-android.ps1 -Aab",
     "downloads": "node scripts/downloads.js",
-    "publish:github": "node scripts/publish-release.js"
+    "publish:github": "node scripts/publish-release.js",
+    "publish:play": "node scripts/publish-play.js",
+    "release:play": "npm run build:aab:win && npm run publish:play",
+    "lint": "expo lint"
   },
   "private": true
 }

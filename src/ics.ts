@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 import { LOCATION, addDays, toKey } from './data/schedule';
 import { Street, scheduleFor } from './data/sectors';
 import { Lang, strings } from './i18n';
-import { ReminderTimes } from './settings';
+import { ReminderTimes, eveHours, morningHours } from './settings';
 import { WASTE_PALETTE } from './theme';
 
 // Numele fișierului rămâne fix; conținutul depinde de stradă și de orele mementourilor.
@@ -73,8 +73,8 @@ export function buildIcs(lang: Lang, street: Street, times: ReminderTimes): stri
     if (alarms) {
       // Evenimentul începe la 00:00: ora H cu o zi înainte = -(24 − H) ore, ora H în ziua respectivă = +H ore.
       const alarms: [string, string][] = [];
-      if (times.eve !== null) alarms.push([`-PT${24 - times.eve}H`, s.icsAlarmEve]);
-      if (times.morning !== null) alarms.push([`PT${times.morning}H`, s.icsAlarmMorning]);
+      if (times.eve !== null) for (const h of eveHours(times.eve)) alarms.push([`-PT${24 - h}H`, s.icsAlarmEve]);
+      if (times.morning !== null) for (const h of morningHours(times.morning)) alarms.push([`PT${h}H`, s.icsAlarmMorning]);
       for (const [trigger, prefix] of alarms) {
         lines.push(
           'BEGIN:VALARM',

@@ -1,14 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { DateKey } from './data/schedule';
 import { findStreet, useData } from './data/sectors';
+import { recordDone } from './gameStore';
 import { Lang } from './i18n';
 
 const KEYS = {
   lang: 'lang',
   notif: 'notificationsEnabled',
   street: 'streetId',
-  eve: 'eveHour',
+  /** Vechea oră unică de seară (până la 1.4.x); acum se citește doar „oprit”. */
+  eveLegacy: 'eveHour',
+  /** Ora primului memento de seară din serie (1.5+). */
+  eve: 'eveStartHour',
   morning: 'morningHour',
   done: 'doneDates',
   batteryTip: 'batteryTipDismissed',
@@ -24,9 +29,20 @@ export interface ReminderTimes {
   morning: ReminderHour;
 }
 
-export const DEFAULT_TIMES: ReminderTimes = { eve: 18, morning: 6 };
-export const EVE_OPTIONS = [17, 18, 19, 20, 21];
-export const MORNING_OPTIONS = [5, 6, 7, 8];
+/**
+ * Seara dinainte, mementoul se repetă la aceste ore până la „Da, am scos gunoiul”.
+ * `times.eve` e ora de la care începe seria (implicit 16:00 → 16, 18, 20, 21).
+ */
+export const EVE_SERIES = [16, 18, 20, 21];
+export const eveHours = (start: number) => EVE_SERIES.filter((h) => h >= start);
+
+export const DEFAULT_TIMES: ReminderTimes = { eve: 16, morning: 6 };
+export const EVE_OPTIONS = EVE_SERIES;
+
+/** În ziua ridicării, la fel: 6, 7, 8 (de la ora aleasă). */
+export const MORNING_SERIES = [6, 7, 8];
+export const morningHours = (start: number) => MORNING_SERIES.filter((h) => h >= start);
+export const MORNING_OPTIONS = MORNING_SERIES;
 
 /** Limba implicită e româna, indiferent de limba telefonului; engleza se alege din aplicație. */
 const DEFAULT_LANG: Lang = 'ro';
@@ -37,6 +53,10 @@ const parseHour = (v: string | null, fallback: ReminderHour): ReminderHour => {
   const n = Number(v);
   return Number.isInteger(n) && n >= 0 && n <= 23 ? n : fallback;
 };
+
+/** O oră care nu e în serie devine prima oră din serie de după ea (sau ultima). */
+const snap = (h: ReminderHour, series: number[]): ReminderHour =>
+  h === null || series.includes(h) ? h : (series.find((x) => x >= h) ?? series[series.length - 1]);
 
 const save = (key: string, value: string) => AsyncStorage.setItem(key, value).catch(() => undefined);
 
@@ -56,14 +76,25 @@ export async function readStoredSettings() {
     notificationsEnabled: entries[KEYS.notif] !== '0',
     streetId: entries[KEYS.street] ?? null,
     times: {
-      eve: parseHour(entries[KEYS.eve], DEFAULT_TIMES.eve),
-      morning: parseHour(entries[KEYS.morning], DEFAULT_TIMES.morning),
+      // Cine oprise mementoul de seară îl păstrează oprit; ceilalți primesc seria nouă de la 16:00.
+      eve: parseHour(entries[KEYS.eve], entries[KEYS.eveLegacy] === 'off' ? null : DEFAULT_TIMES.eve),
+      // Ore vechi din afara seriei (ex. 05:00) trec la prima oră validă de după ele.
+      morning: snap(parseHour(entries[KEYS.morning], DEFAULT_TIMES.morning), MORNING_SERIES),
     } as ReminderTimes,
     doneDates: done,
     batteryTipDismissed: entries[KEYS.batteryTip] === '1',
     analyticsEnabled: entries[KEYS.analytics] !== '0',
     sharePromptShown: entries[KEYS.sharePrompt] === '1',
   };
+}
+
+const trimDone = (dates: DateKey[]) => [...new Set(dates)].sort().slice(-20);
+
+/** „Da” apăsat din notificare cu aplicația închisă: salvează ziua direct în memorie. */
+export async function storeDoneDate(date: DateKey) {
+  const { doneDates } = await readStoredSettings();
+  await AsyncStorage.setItem(KEYS.done, JSON.stringify(trimDone([...doneDates, date])));
+  await recordDone(date, true);
 }
 
 /** Setările locale ale aplicației, păstrate pe telefon. */
@@ -93,6 +124,14 @@ export function useSettings() {
       })
       .catch(() => undefined)
       .finally(() => setLoaded(true));
+    // „Da” poate fi apăsat din notificare cât aplicația stă în fundal – la revenire se recitește.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      readStoredSettings()
+        .then((s) => setDoneDates((prev) => (prev.join() === s.doneDates.join() ? prev : s.doneDates)))
+        .catch(() => undefined);
+    });
+    return () => sub.remove();
   }, []);
 
   // O stradă salvată care nu mai există în program duce înapoi la alegerea străzii.
@@ -124,9 +163,9 @@ export function useSettings() {
     doneDates,
     /** „Am scos-o”: marchează ziua (sau anulează marcajul). Păstrează doar datele recente. */
     setDone: (date: DateKey, done: boolean) => {
+      recordDone(date, done);
       setDoneDates((prev) => {
-        const next = done ? [...new Set([...prev, date])] : prev.filter((d) => d !== date);
-        const trimmed = next.sort().slice(-20);
+        const trimmed = trimDone(done ? [...prev, date] : prev.filter((d) => d !== date));
         save(KEYS.done, JSON.stringify(trimmed));
         return trimmed;
       });

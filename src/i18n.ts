@@ -1,3 +1,4 @@
+import { eveHours, morningHours } from './settings';
 import { DateKey, WasteType, daysBetween, fromKey } from './data/schedule';
 
 export type Lang = 'ro' | 'en';
@@ -28,7 +29,6 @@ interface Strings {
   untilPickup: string;
   pickupToday: string;
   noMorePickups: string;
-  noDateLeft: string;
   notifications: string;
   eveAt: (time: string) => string;
   morningAt: (time: string) => string;
@@ -76,6 +76,8 @@ interface Strings {
   street: (name: string) => string;
   note: string;
   doneAction: string;
+  snoozeAction: string;
+  morningReminderHint: (hours: string) => string;
   markDone: string;
   doneLabel: string;
   undo: string;
@@ -84,6 +86,7 @@ interface Strings {
   sectionLanguage: string;
   sectionReminders: string;
   eveReminder: string;
+  eveReminderHint: (hours: string) => string;
   morningReminder: string;
   off: string;
   sendTest: string;
@@ -112,6 +115,31 @@ interface Strings {
   sharePromptTitle: string;
   sharePromptText: (summary: string) => string;
   sharePromptShare: string;
+  shareHome: string;
+  shareNextMessage: (when: string, what: string, street: string, url: string) => string;
+  shareJokeMessage: (joke: string, url: string) => string;
+  shareDoneTitle: string;
+  shareDoneText: string;
+  funnyTitle: string;
+  funnyShare: string;
+  ranks: string[];
+  gamePoints: (n: number) => string;
+  gameStreak: (n: number) => string;
+  gameStreakNext: (left: number, bonus: number) => string;
+  gameToNext: (left: number, rank: string) => string;
+  gameMine: string;
+  gameHow: string;
+  gameRanks: string;
+  ruleEarly: string;
+  ruleSameDay: string;
+  ruleStreak: (n: number) => string;
+  ruleMonth: string;
+  ruleShare: string;
+  diploma: string;
+  diplomaText: (points: number) => string;
+  diplomaButton: string;
+  diplomaShare: (rank: string, url: string) => string;
+  sharedTimes: (n: number) => string;
   analytics: string;
   analyticsDesc: string;
   updateTitle: (version: string) => string;
@@ -137,7 +165,7 @@ const ro: Strings = {
   weekdays: ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'],
   weekdaysShort: ['Dum', 'Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm'],
   waste: {
-    residual: { title: 'Rezidual + Biodeșeu', container: 'Pubelă neagră + Pubelă maro', short: 'Pubelă neagră/maro' },
+    residual: { title: 'Menajer + Biodeșeu', container: 'Pubelă neagră + Pubelă maro', short: 'Pubelă neagră/maro' },
     plastic: { title: 'Plastic și Metal', container: 'Sac galben / Sac verde', short: 'Sac galben/verde' },
     paper: { title: 'Hârtie și Carton', container: 'Sac albastru', short: 'Sac albastru' },
     glass: { title: 'Sticlă', container: 'Sac transparent', short: 'Sac transparent' },
@@ -154,9 +182,8 @@ const ro: Strings = {
   untilPickup: 'până la 06:00 în ziua ridicării',
   pickupToday: 'Ridicarea este astăzi – scoate pubelele/sacii la poartă!',
   noMorePickups: 'Nu mai sunt ridicări programate. Programul pentru perioada următoare apare aici după actualizare.',
-  noDateLeft: 'Nicio dată rămasă',
   notifications: 'Notificări',
-  eveAt: (t) => `${t} cu o zi înainte`,
+  eveAt: (t) => `${t} cu o zi înainte (se repetă până răspunzi „Da”)`,
   morningAt: (t) => `${t} în ziua ridicării`,
   remindersOff: 'Mementourile sunt oprite',
   notificationsBlocked: 'Notificările sunt blocate pentru aplicație.',
@@ -178,8 +205,8 @@ const ro: Strings = {
   channelName: 'Ridicări deșeuri',
   eveTitle: (l) => `Mâine se ridică: ${l}`,
   morningTitle: (l) => `Astăzi se ridică: ${l}`,
-  eveFooter: 'Pregătește-le în seara aceasta.',
-  morningFooter: 'Scoate-le la poartă în această dimineață.',
+  eveFooter: 'Ai scos gunoiul?',
+  morningFooter: 'Ai scos gunoiul? Mașina trece azi.',
   calendarName: (street) => `Gunoi – ${street}`,
   icsDescription: (title, container) => `Ridicare ${title} (${container}).`,
   icsException: '⚠️ NU se ridică deșeuri din ambalaje',
@@ -201,7 +228,9 @@ const ro: Strings = {
   changeStreet: 'Schimbă strada',
   street: (name) => `Str. ${name}`,
   note: 'Observație',
-  doneAction: 'Am scos-o',
+  doneAction: 'Da',
+  snoozeAction: 'Snooze 30 min',
+  morningReminderHint: (h) => `Se repetă la ${h}. „Snooze” amână cu 30 de minute.`,
   markDone: '✓ Am scos-o la poartă',
   doneLabel: '✓ Scoasă la poartă – fără memento dimineața',
   undo: 'Anulează',
@@ -209,7 +238,8 @@ const ro: Strings = {
   sectionStreet: 'Strada',
   sectionLanguage: 'Limba',
   sectionReminders: 'Mementouri',
-  eveReminder: 'Cu o zi înainte',
+  eveReminder: 'Cu o zi înainte, începând de la',
+  eveReminderHint: (h) => `Se repetă la ${h} până apeși „Da”. „Snooze” amână cu 30 de minute.`,
   morningReminder: 'În ziua ridicării',
   off: 'Oprit',
   sendTest: 'Trimite o notificare de test',
@@ -241,6 +271,32 @@ const ro: Strings = {
   sharePromptText: (sum) =>
     `Vei primi un memento pentru fiecare ridicare (${sum}). Știi un vecin care ar avea nevoie de aplicație?`,
   sharePromptShare: 'Trimite unui vecin',
+  shareHome: 'Trimite vecinilor',
+  shareNextMessage: (when, what, street, url) =>
+    `${when} se ridică: ${what} (${street}). Calendarul gunoiului, cu mementouri pe telefon: ${url}`,
+  shareJokeMessage: (joke, url) => `😄 Gluma zilei: ${joke}\n\nCa un vecin bun ce sunt, îți trimit și ție aplicația Calendar Gunoi (Sâncraiu de Mureș și Nazna), să nu mai uiți să scoți deșeurile: ${url}`,
+  shareDoneTitle: 'Ai scos gunoiul! 🏆',
+  shareDoneText: 'Vecinul care mereu uită ziua gunoiului ți-ar fi recunoscător. Trimite-i aplicația.',
+  funnyTitle: 'Gluma zilei',
+  funnyShare: 'Trimite',
+  ranks: ['Boboc la Pubelă', 'Ucenic de Tomberon', 'Maestru al Sacului Galben', 'Gunoierul Străzii', 'Gunoierul Satului', 'Gunoierul Suprem'],
+  gamePoints: (n) => `${n}${n % 100 >= 20 || (n >= 100 && n % 100 === 0) ? ' de' : ''} ${n === 1 ? 'punct' : 'puncte'}`,
+  gameStreak: (n) => `${n} la rând`,
+  gameStreakNext: (left, bonus) => `încă ${left} pentru +${bonus}`,
+  gameToNext: (left, rank) => `încă ${left} până la ${rank}`,
+  gameMine: 'Jocul meu',
+  gameHow: 'Cum câștigi puncte',
+  gameRanks: 'Ranguri',
+  ruleEarly: 'Scos cu o seară înainte',
+  ruleSameDay: 'Scos în ziua ridicării',
+  ruleStreak: (n) => `${n} ridicări la rând`,
+  ruleMonth: 'Lună fără ratări',
+  ruleShare: 'Trimiți gluma (1 pe zi)',
+  diploma: 'DIPLOMĂ',
+  diplomaText: (points) => `Se acordă pentru curaj în fața tomberonului și ${points} de puncte.`,
+  diplomaButton: 'Laudă-te vecinilor',
+  diplomaShare: (rank, url) => `🏆 Am primit diploma „${rank}” în Calendar Gunoi! Poți mai mult? ${url}`,
+  sharedTimes: (n) => `Ai trimis aplicația de ${n} ${n === 1 ? 'dată' : 'ori'} 🙌`,
   analytics: 'Statistici anonime',
   analyticsDesc: 'Ne ajută să știm câți vecini folosesc aplicația. Nu se trimit date personale sau strada.',
   updateTitle: (v) => `Versiune nouă disponibilă: ${v}`,
@@ -278,9 +334,8 @@ const en: Strings = {
   untilPickup: 'until 06:00 on pickup day',
   pickupToday: 'Pickup is today – put the bins/bags out!',
   noMorePickups: 'No more pickups scheduled. The next schedule will appear here after an update.',
-  noDateLeft: 'No dates left',
   notifications: 'Notifications',
-  eveAt: (t) => `${t} the day before`,
+  eveAt: (t) => `${t} the day before (repeats until you tap “Yes”)`,
   morningAt: (t) => `${t} on pickup day`,
   remindersOff: 'Reminders are off',
   notificationsBlocked: 'Notifications are blocked for this app.',
@@ -302,8 +357,8 @@ const en: Strings = {
   channelName: 'Waste pickups',
   eveTitle: (l) => `Tomorrow's pickup: ${l}`,
   morningTitle: (l) => `Today's pickup: ${l}`,
-  eveFooter: 'Get them ready this evening.',
-  morningFooter: 'Put them out this morning.',
+  eveFooter: 'Have you put the bins out?',
+  morningFooter: 'Have you put the bins out? The truck comes today.',
   calendarName: (street) => `Waste pickup – ${street}`,
   icsDescription: (title, container) => `${title} pickup (${container}).`,
   icsException: '⚠️ NO packaging waste collection',
@@ -325,7 +380,9 @@ const en: Strings = {
   changeStreet: 'Change street',
   street: (name) => `Str. ${name}`,
   note: 'Note',
-  doneAction: "It's out",
+  doneAction: 'Yes',
+  snoozeAction: 'Snooze 30 min',
+  morningReminderHint: (h) => `Repeats at ${h}. “Snooze” delays it by 30 minutes.`,
   markDone: "✓ I've put it out",
   doneLabel: '✓ Put out – no morning reminder',
   undo: 'Undo',
@@ -333,7 +390,8 @@ const en: Strings = {
   sectionStreet: 'Street',
   sectionLanguage: 'Language',
   sectionReminders: 'Reminders',
-  eveReminder: 'The day before',
+  eveReminder: 'The day before, starting at',
+  eveReminderHint: (h) => `Repeats at ${h} until you tap “Yes”. “Snooze” delays it by 30 minutes.`,
   morningReminder: 'On pickup day',
   off: 'Off',
   sendTest: 'Send a test notification',
@@ -365,6 +423,32 @@ const en: Strings = {
   sharePromptText: (sum) =>
     `You'll get a reminder for every pickup (${sum}). Know a neighbour who could use the app?`,
   sharePromptShare: 'Share with a neighbour',
+  shareHome: 'Share with neighbours',
+  shareNextMessage: (when, what, street, url) =>
+    `${when}: ${what} pickup (${street}). Waste calendar with phone reminders: ${url}`,
+  shareJokeMessage: (joke, url) => `😄 Joke of the day: ${joke}\n\nBeing a good neighbour, I am sending you the Calendar Gunoi app (Sâncraiu de Mureș and Nazna), so you never forget to take the bins out: ${url}`,
+  shareDoneTitle: 'You took the trash out! 🏆',
+  shareDoneText: 'A neighbour who always forgets pickup day would be grateful. Send them the app.',
+  funnyTitle: 'Joke of the day',
+  funnyShare: 'Share',
+  ranks: ['Bin Rookie', 'Wheelie Bin Apprentice', 'Yellow Bag Master', 'Street Binman', 'Village Binman', 'Supreme Binman'],
+  gamePoints: (n) => `${n} ${n === 1 ? 'point' : 'points'}`,
+  gameStreak: (n) => `${n} in a row`,
+  gameStreakNext: (left, bonus) => `${left} more for +${bonus}`,
+  gameToNext: (left, rank) => `${left} to ${rank}`,
+  gameMine: 'My game',
+  gameHow: 'How to earn points',
+  gameRanks: 'Ranks',
+  ruleEarly: 'Put out the evening before',
+  ruleSameDay: 'Put out on collection day',
+  ruleStreak: (n) => `${n} collections in a row`,
+  ruleMonth: 'A month with none missed',
+  ruleShare: 'Send the joke (once a day)',
+  diploma: 'DIPLOMA',
+  diplomaText: (points) => `Awarded for bravery before the wheelie bin and ${points} points.`,
+  diplomaButton: 'Brag to the neighbours',
+  diplomaShare: (rank, url) => `🏆 I earned the “${rank}” diploma in Calendar Gunoi! Can you beat it? ${url}`,
+  sharedTimes: (n) => `You have shared the app ${n} ${n === 1 ? 'time' : 'times'} 🙌`,
   analytics: 'Anonymous statistics',
   analyticsDesc: 'Helps us know how many neighbours use the app. No personal data or street is sent.',
   updateTitle: (v) => `New version available: ${v}`,
@@ -420,12 +504,12 @@ export const fullDate = (lang: Lang, key: DateKey) => {
 
 export const hourLabel = (h: number) => `${String(h).padStart(2, '0')}:00`;
 
-/** „18:00 cu o zi înainte · 06:00 în ziua ridicării”, fără mementourile oprite. */
+/** „16:00, 18:00, 20:00, 21:00 cu o zi înainte · 06:00, 07:00, 08:00 în ziua ridicării”, fără cele oprite. */
 export const reminderSummary = (lang: Lang, times: { eve: number | null; morning: number | null }) => {
   const s = STRINGS[lang];
   const parts = [
-    times.eve !== null ? s.eveAt(hourLabel(times.eve)) : null,
-    times.morning !== null ? s.morningAt(hourLabel(times.morning)) : null,
+    times.eve !== null ? s.eveAt(eveHours(times.eve).map(hourLabel).join(', ')) : null,
+    times.morning !== null ? s.morningAt(morningHours(times.morning).map(hourLabel).join(', ')) : null,
   ].filter(Boolean);
   return parts.length ? parts.join(' · ') : s.remindersOff;
 };

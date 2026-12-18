@@ -17,6 +17,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { track } from './analytics';
 import { availableUpdate } from './appUpdate';
+import { PLAY_URL } from './config';
 import { DateKey, Pickup, Schedule, WASTE_TYPES, WasteType, daysBetween, fromKey, toKey } from './data/schedule';
 import { Street, scheduleFor, sectorNumber, useData } from './data/sectors';
 import { openIcs, saveIcs, shareIcs } from './ics';
@@ -31,10 +32,16 @@ import {
   shortDate,
   strings,
 } from './i18n';
+import { funnyLine } from './funnyLines';
+import { Diploma, GameCard, GameModal } from './GameViews';
+import { pointsFor, rankOf, score } from './game';
+import { useGame } from './gameStore';
 import { nextReminder } from './notifications';
 import { Settings } from './settings';
+import SharePrompt from './SharePrompt';
 import { Theme, WASTE_PALETTE } from './theme';
 import { Reminders } from './useReminders';
+import { neighbourMessage, noteDoneAndMaybeInvite, shareMessage } from './viral';
 
 type Entry = { kind: 'pickup'; pickup: Pickup; date: DateKey } | { kind: 'exception'; date: DateKey };
 
@@ -87,8 +94,19 @@ export default function HomeScreen({ theme, settings, reminders, street, onChang
   }, []);
   const today = toKey(now);
 
+  // Altă glumă la fiecare deschidere a aplicației (și la revenirea din fundal).
+  const [jokePick, setJokePick] = useState(Math.random);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => st === 'background' && setJokePick(Math.random()));
+    return () => sub.remove();
+  }, []);
+
   const [filter, setFilter] = useState<WasteType | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [gameOpen, setGameOpen] = useState(false);
+  const game = useGame();
+  const { points, streak } = game.state ? score(game.state.log, schedule, today) : { points: 0, streak: 0 };
+  const rank = rankOf(points);
 
   const runExport = useCallback(
     async (action: 'open' | 'save' | 'share') => {
@@ -124,8 +142,18 @@ export default function HomeScreen({ theme, settings, reminders, street, onChang
 
   const update = availableUpdate(data);
 
+  // După a 3-a bifare „Am scos-o”: o singură invitație de a trimite aplicația unui vecin.
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const onDone = (date: DateKey, done: boolean) => {
+    settings.setDone(date, done);
+    if (done) noteDoneAndMaybeInvite().then((invite) => invite && setInviteOpen(true));
+  };
+  const nextTypes = schedule.nextPickupDay(today)?.[1].map((p) => p.type) ?? [];
+  const neighbourText = neighbourMessage(lang, street.name, schedule, today);
+
   const header = (
     <View style={{ gap: 12 }}>
+      <FunnyCard lang={lang} joke={funnyLine(lang, nextTypes, jokePick)} styles={styles} />
       {update && (
         <Pressable
           style={[styles.card, styles.updateCard]}
@@ -152,10 +180,10 @@ export default function HomeScreen({ theme, settings, reminders, street, onChang
         lang={lang}
         schedule={schedule}
         doneDates={doneDates}
-        onDone={settings.setDone}
+        onDone={onDone}
         styles={styles}
       />
-      <TypeTiles today={today} lang={lang} schedule={schedule} styles={styles} />
+      {game.state && <GameCard theme={theme} lang={lang} points={points} streak={streak} onOpen={() => setGameOpen(true)} />}
       <ReminderStatus
         lang={lang}
         styles={styles}
@@ -166,6 +194,15 @@ export default function HomeScreen({ theme, settings, reminders, street, onChang
         onAllow={reminders.askPermission}
         onOpenSettings={onOpenSettings}
       />
+      <Pressable
+        onPress={() => {
+          shareMessage(neighbourText, 'home');
+        }}
+        style={({ pressed }) => [styles.shareButton, pressed && { opacity: 0.85 }]}
+        accessibilityRole="button"
+      >
+        <Text style={styles.shareButtonText}>📤  {s.shareHome}</Text>
+      </Pressable>
       {showBatteryTip && (
         <View style={[styles.card, styles.tipCard]}>
           <Text style={styles.h3}>🔋 {s.reliabilityTitle}</Text>
@@ -252,6 +289,25 @@ export default function HomeScreen({ theme, settings, reminders, street, onChang
       >
         <Text style={styles.fabText}>📅  {s.exportButton}</Text>
       </Pressable>
+
+      <GameModal theme={theme} lang={lang} points={points} streak={streak} visible={gameOpen} onClose={() => setGameOpen(false)} />
+      <Diploma
+        theme={theme}
+        lang={lang}
+        rank={rank}
+        visible={!!game.state && rank > game.state.rankShown && !inviteOpen && !menuOpen && !gameOpen}
+        onClose={() => game.markRankShown(rank)}
+      />
+
+      <SharePrompt
+        visible={inviteOpen && !menuOpen}
+        variant="done"
+        theme={theme}
+        lang={lang}
+        times={times}
+        message={neighbourText}
+        onClose={() => setInviteOpen(false)}
+      />
 
       {/* Meniul ⋮ */}
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
@@ -371,11 +427,43 @@ function NextPickupHero(props: {
           accessibilityRole="button"
           accessibilityState={{ checked: done }}
         >
-          <Text style={styles.doneText}>{done ? s.doneLabel : s.markDone}</Text>
+          <Text style={styles.doneText}>{done ? s.doneLabel : `${s.markDone} · +${s.gamePoints(pointsFor(date, today))}`}</Text>
           {done && <Text style={styles.doneUndo}>{s.undo}</Text>}
         </Pressable>
       )}
     </LinearGradient>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Gluma zilei: prima pe ecran, alta la fiecare deschidere, potrivită cu ce se ridică (doar în română)
+// ---------------------------------------------------------------------------------------------
+
+function FunnyCard(props: { lang: Lang; joke: string | null; styles: Styles }) {
+  const { lang, joke, styles } = props;
+  const s = strings(lang);
+  if (!joke) return null;
+
+  return (
+    <View style={[styles.card, styles.funnyCard]}>
+      <View style={styles.row}>
+        <Text style={{ fontSize: 26, marginRight: 12 }}>😄</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.muted}>{s.funnyTitle}</Text>
+          <Text style={styles.funnyText}>{joke}</Text>
+        </View>
+      </View>
+      <View style={styles.funnyActions}>
+        <Pressable
+          onPress={() => {
+            shareMessage(s.shareJokeMessage(joke, PLAY_URL), 'joke');
+          }}
+          hitSlop={8}
+        >
+          <Text style={styles.link}>📤 {s.funnyShare}</Text>
+        </Pressable>
+      </View>
+    </View>
   );
 }
 
@@ -435,32 +523,6 @@ function CountdownBox({ value, label, on, styles }: { value: number; label: stri
   );
 }
 
-/** Grilă 2×2 cu următoarea dată pentru fiecare tip de deșeu. */
-function TypeTiles({ today, lang, schedule, styles }: { today: DateKey; lang: Lang; schedule: Schedule; styles: Styles }) {
-  const s = strings(lang);
-  return (
-    <View style={styles.tiles}>
-      {WASTE_TYPES.map((type) => {
-        const next = schedule.nextFor(type, today);
-        return (
-          <View key={type} style={styles.tile}>
-            <LinearGradient colors={WASTE_PALETTE[type].colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.tileStripe} />
-            <View style={{ padding: 12 }}>
-              <View style={[styles.row, { gap: 6 }]}>
-                <Text style={{ fontSize: 18 }}>{WASTE_PALETTE[type].emoji}</Text>
-                <Text style={[styles.tileTitle, { flex: 1 }]} numberOfLines={2}>
-                  {s.waste[type].title}
-                </Text>
-              </View>
-              <Text style={styles.tileDate}>{next ? shortDate(lang, next) : '—'}</Text>
-              <Text style={styles.tileRel}>{next ? relativeDay(lang, next, today) : s.noDateLeft}</Text>
-            </View>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
 // ---------------------------------------------------------------------------------------------
 // Lista cronologică
 // ---------------------------------------------------------------------------------------------
@@ -577,12 +639,6 @@ function makeStyles(t: Theme) {
     countValue: { fontSize: 24, fontWeight: '800' },
     countLabel: { fontSize: 11, opacity: 0.9 },
 
-    tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-    tile: { flexBasis: '47%', flexGrow: 1, backgroundColor: t.surface, borderRadius: 20, overflow: 'hidden', ...shadow },
-    tileStripe: { height: 6 },
-    tileTitle: { fontSize: 13, fontWeight: '600', color: t.text },
-    tileDate: { fontSize: 15, fontWeight: '700', color: t.text, marginTop: 8 },
-    tileRel: { fontSize: 12, color: t.primary, marginTop: 2 },
 
     warning: {
       flexDirection: 'row',
@@ -654,6 +710,17 @@ function makeStyles(t: Theme) {
     fabText: { fontSize: 15, fontWeight: '700', color: t.onPrimaryContainer },
 
     tipCard: { borderWidth: 1, borderColor: t.primaryContainer },
+    funnyCard: { borderWidth: 1, borderColor: t.primaryContainer },
+    funnyText: { fontSize: 15, fontWeight: '600', color: t.text, lineHeight: 21 },
+    funnyActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 20, marginTop: 10 },
+    shareButton: {
+      borderWidth: 1.5,
+      borderColor: t.primary,
+      borderRadius: 16,
+      paddingVertical: 12,
+      alignItems: 'center',
+    },
+    shareButtonText: { fontSize: 15, fontWeight: '700', color: t.primary },
     updateCard: { backgroundColor: t.primaryContainer },
     updateTitle: { fontSize: 16, fontWeight: '800', color: t.onPrimaryContainer },
     updateText: { fontSize: 13, color: t.onPrimaryContainer, marginTop: 2 },

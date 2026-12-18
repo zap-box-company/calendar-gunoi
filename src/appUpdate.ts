@@ -3,7 +3,7 @@
  * așa că `program.json` anunță ultima versiune, iar aplicațiile mai vechi o afișează.
  */
 import * as Application from 'expo-application';
-import { DOWNLOAD_URL } from './config';
+import { PLAY_URL } from './config';
 import { Data } from './data/sectors';
 
 export interface AppUpdate {
@@ -22,5 +22,5 @@ export function availableUpdate(data: Data): AppUpdate | null {
   const latest = data.dataset.latestApp;
   const installed = installedVersionCode();
   if (!latest || installed === null || latest.versionCode <= installed) return null;
-  return { version: latest.version, url: latest.url ?? DOWNLOAD_URL };
+  return { version: latest.version, url: latest.url ?? PLAY_URL };
 }

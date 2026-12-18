@@ -1,18 +1,19 @@
 import * as Application from 'expo-application';
 import * as IntentLauncher from 'expo-intent-launcher';
-import { useMemo, useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { track } from './analytics';
-import { DOWNLOAD_URL, OFFICIAL_SOURCE_URL, PRIVACY_URL } from './config';
+import { OFFICIAL_SOURCE_URL, PLAY_URL, PRIVACY_URL } from './config';
 import { UpdateResult, checkForUpdate } from './data/remote';
 import { toKey } from './data/schedule';
 import { scheduleFor, sectorNumber, useData } from './data/sectors';
 import { Lang, fullDate, hourLabel, strings } from './i18n';
 import { sendTest } from './notifications';
-import { EVE_OPTIONS, MORNING_OPTIONS, ReminderHour, Settings } from './settings';
+import { EVE_OPTIONS, MORNING_OPTIONS, ReminderHour, Settings, eveHours, morningHours } from './settings';
 import { Theme } from './theme';
 import { Reminders } from './useReminders';
+import { getShareCount, shareMessage } from './viral';
 
 interface Props {
   theme: Theme;
@@ -39,6 +40,10 @@ export default function SettingsScreen({ theme, settings, reminders, onChangeStr
   const s = strings(lang);
   const [update, setUpdate] = useState<UpdateResult | 'checking' | null>(null);
   const [showTips, setShowTips] = useState(false);
+  const [shares, setShares] = useState(0);
+  useEffect(() => {
+    getShareCount().then(setShares);
+  }, []);
 
   const onCheck = async () => {
     setUpdate('checking');
@@ -129,6 +134,11 @@ export default function SettingsScreen({ theme, settings, reminders, onChangeStr
                 }}
                 styles={styles}
               />
+              {times.eve !== null && (
+                <Text style={[styles.small, { marginTop: 6 }]}>
+                  {s.eveReminderHint(eveHours(times.eve).map(hourLabel).join(', '))}
+                </Text>
+              )}
               <HourPicker
                 label={s.morningReminder}
                 value={times.morning}
@@ -140,6 +150,11 @@ export default function SettingsScreen({ theme, settings, reminders, onChangeStr
                 }}
                 styles={styles}
               />
+              {times.morning !== null && (
+                <Text style={[styles.small, { marginTop: 6 }]}>
+                  {s.morningReminderHint(morningHours(times.morning).map(hourLabel).join(', '))}
+                </Text>
+              )}
               <Pressable onPress={onTest} disabled={!reminders.permission} style={{ marginTop: 12 }}>
                 <Text style={[styles.link, !reminders.permission && { opacity: 0.4 }]}>{s.sendTest}</Text>
               </Pressable>
@@ -203,12 +218,12 @@ export default function SettingsScreen({ theme, settings, reminders, onChangeStr
         <Section title={s.sectionAbout} styles={styles}>
           <Pressable
             onPress={() => {
-              track('share_app', { source: 'settings' });
-              Share.share({ message: s.shareAppMessage(DOWNLOAD_URL) }).catch(() => undefined);
+              shareMessage(s.shareAppMessage(PLAY_URL), 'settings').then(setShares);
             }}
             style={styles.listItem}
           >
             <Text style={styles.body}>📤 {s.shareApp}</Text>
+            {shares > 0 && <Text style={styles.small}>{s.sharedTimes(shares)}</Text>}
           </Pressable>
           <View style={[styles.row, styles.listItem]}>
             <View style={{ flex: 1 }}>

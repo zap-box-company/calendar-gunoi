@@ -24,6 +24,18 @@ function Say($m) { Write-Host "`n> $m" -ForegroundColor Yellow }
 function Die($m) { Write-Host "`nX $m" -ForegroundColor Red; exit 1 }
 
 Say 'Verific uneltele'
+# Gradle cere JDK 17; dacă JAVA_HOME arată spre altă versiune, folosește un JDK 17 instalat (doar pentru acest build).
+$jdkOk = $false
+if ($env:JAVA_HOME -and (Test-Path "$env:JAVA_HOME\bin\java.exe")) {
+  $ErrorActionPreference = 'Continue'   # java -version scrie pe stderr
+  $jv = (& "$env:JAVA_HOME\bin\java.exe" -version 2>&1 | Out-String)
+  $ErrorActionPreference = 'Stop'
+  $jdkOk = $jv -match 'version "17\.'
+}
+if (-not $jdkOk) {
+  $jdk17 = Get-ChildItem 'C:\Program Files\Eclipse Adoptium', 'C:\Program Files\Java', 'C:\Program Files\Microsoft' -Directory -Filter 'jdk-17*' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($jdk17) { $env:JAVA_HOME = $jdk17.FullName; Write-Host "JAVA_HOME -> $($jdk17.FullName)" }
+}
 if ($env:JAVA_HOME) { $env:Path = "$env:JAVA_HOME\bin;$env:Path" }
 if (-not (Get-Command keytool -ErrorAction SilentlyContinue)) { Die 'JDK 17 (keytool) nu a fost găsit.' }
 $Sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { "$env:LOCALAPPDATA\Android\Sdk" }

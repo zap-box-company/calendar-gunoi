@@ -9,7 +9,8 @@ import { BUNDLED_DATASET, Dataset, getData, setDataset, validateDataset } from '
 
 const KEY_DATASET = 'dataset';
 const KEY_CHECKED = 'datasetCheckedAt';
-const CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000;
+// Scurt, ca „Versiune nouă” să apară la prima deschidere după anunț; fișierul e mic.
+const CHECK_INTERVAL_MS = 5 * 60 * 1000;
 const TIMEOUT_MS = 10_000;
 
 export type UpdateResult = 'updated' | 'current' | 'error';
@@ -26,7 +27,7 @@ export async function loadCachedDataset(): Promise<void> {
   }
 }
 
-/** Verifică dacă există un program mai nou. Fără `force`, cel mult o dată la 12 ore. */
+/** Verifică dacă există un program mai nou. Fără `force`, cel mult o dată la 5 minute. */
 export async function checkForUpdate(force = false): Promise<UpdateResult> {
   if (!force) {
     const last = Number((await AsyncStorage.getItem(KEY_CHECKED)) ?? 0);

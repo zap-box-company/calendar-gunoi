@@ -2,7 +2,7 @@
   "expo": {
     "name": "Calendar Gunoi",
     "slug": "calendar-gunoi",
-    "version": "1.4.1",
+    "version": "1.5.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "ro.sancraiu.calendargunoi",
-      "versionCode": 7,
+      "versionCode": 11,
       "adaptiveIcon": {
         "backgroundColor": "#2E7D32",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -30,6 +30,14 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#2E7D32",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
       "expo-sharing",
       "expo-localization",
       [
