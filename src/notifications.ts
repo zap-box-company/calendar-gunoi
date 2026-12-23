@@ -94,21 +94,24 @@ export const nextReminder = (schedule: Schedule, times: ReminderTimes, doneDates
 export function reminderContent(lang: Lang, street: Street, date: DateKey, kind: ReminderKind) {
   const s = strings(lang);
   const pickups = scheduleFor(street).pickupsOn(date);
-  // Titlul spune ce deșeu se ridică („Hârtie și Carton”), nu culoarea pubelei.
-  const labels = pickups.map((p) => s.waste[p.type].title).join(', ');
+  // Titlul e întrebarea; ce deșeu se ridică (nu culoarea pubelei) e în rândurile de dedesubt.
   const lines = pickups.map((p) => {
     const w = s.waste[p.type];
     const note = p.note ? `\n   ${p.note[lang]}` : '';
     return `${WASTE_PALETTE[p.type].emoji} ${w.title} – ${w.container}${note}`;
   });
+  const types = pickups.map((p) => p.type);
+  const baseBody = [
+    ...lines,
+    kind === 'eve' ? `${s.eveFooter} (${longDate(lang, date)})` : s.morningFooter,
+    `📍 ${s.street(street.name)}`,
+  ].join('\n');
+  // Gluma e alta la fiecare notificare; baseBody (fără glumă) o păstrează Snooze-ul.
+  const funny = funnyLine(lang, types);
   return {
-    title: kind === 'eve' ? s.eveTitle(labels) : s.morningTitle(labels),
-    body: [
-      ...lines,
-      kind === 'eve' ? `${s.eveFooter} (${longDate(lang, date)})` : s.morningFooter,
-      `📍 ${s.street(street.name)}`,
-    ].join('\n'),
-    data: { date, street: street.id, kind, lang, types: pickups.map((p) => p.type) },
+    title: kind === 'eve' ? s.eveTitle() : s.morningTitle(),
+    body: funny ? `😄 ${funny}\n${baseBody}` : baseBody,
+    data: { date, street: street.id, kind, lang, types, baseBody },
     categoryIdentifier: REMINDER_CATEGORY,
   };
 }

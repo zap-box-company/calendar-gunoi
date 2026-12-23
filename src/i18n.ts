@@ -50,8 +50,8 @@ interface Strings {
   savedIcs: string;
   exportFailed: string;
   channelName: string;
-  eveTitle: (labels: string) => string;
-  morningTitle: (labels: string) => string;
+  eveTitle: () => string;
+  morningTitle: () => string;
   eveFooter: string;
   morningFooter: string;
   calendarName: (street: string) => string;
@@ -203,10 +203,10 @@ const ro: Strings = {
   savedIcs: 'Fișierul .ics a fost salvat',
   exportFailed: 'Exportul nu a reușit',
   channelName: 'Ridicări deșeuri',
-  eveTitle: (l) => `Mâine se ridică: ${l}`,
-  morningTitle: (l) => `Astăzi se ridică: ${l}`,
-  eveFooter: 'Ai scos gunoiul?',
-  morningFooter: 'Ai scos gunoiul? Mașina trece azi.',
+  eveTitle: () => 'Ai scos gunoiul?',
+  morningTitle: () => 'Ai scos gunoiul?',
+  eveFooter: 'Se ridică mâine',
+  morningFooter: 'Mașina trece azi.',
   calendarName: (street) => `Gunoi – ${street}`,
   icsDescription: (title, container) => `Ridicare ${title} (${container}).`,
   icsException: '⚠️ NU se ridică deșeuri din ambalaje',
@@ -355,10 +355,10 @@ const en: Strings = {
   savedIcs: 'The .ics file was saved',
   exportFailed: 'Export failed',
   channelName: 'Waste pickups',
-  eveTitle: (l) => `Tomorrow's pickup: ${l}`,
-  morningTitle: (l) => `Today's pickup: ${l}`,
-  eveFooter: 'Have you put the bins out?',
-  morningFooter: 'Have you put the bins out? The truck comes today.',
+  eveTitle: () => 'Have you put the bins out?',
+  morningTitle: () => 'Have you put the bins out?',
+  eveFooter: 'Pickup tomorrow',
+  morningFooter: 'The truck comes today.',
   calendarName: (street) => `Waste pickup – ${street}`,
   icsDescription: (title, container) => `${title} pickup (${container}).`,
   icsException: '⚠️ NO packaging waste collection',
