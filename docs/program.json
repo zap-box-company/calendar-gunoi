@@ -1,10 +1,10 @@
 {
-  "version": 10,
-  "updated": "2026-12-23",
+  "version": 11,
+  "updated": "2026-12-24",
   "analyticsKey": "A-EU-8924435110",
   "latestApp": {
-    "versionCode": 12,
-    "version": "1.5.4"
+    "versionCode": 13,
+    "version": "1.5.5"
   },
   "sectors": [
     {
