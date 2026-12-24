@@ -1,0 +1,21 @@
+# Doar sursele filmului 1 (A și B), vocile lui și cele două filme aprobate.
+*
+!*/
+!.gitignore
+!scenarii.md
+!voce.js
+!voce/f1*.wav
+voce/brut/
+!niciodata-din-nou.mp4
+!niciodata-din-nou-b.mp4
+!film1/index.html
+!film1/cues.js
+!film1/mix.py
+!film1/mux.sh
+!film1/frames.sh
+!film1b/plan.md
+!film1b/index.html
+!film1b/cues.js
+!film1b/mix.py
+!film1b/mux.sh
+!film1b/frames.sh

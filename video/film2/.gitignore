@@ -1,0 +1,5 @@
+assets/*.ttf
+work/
+node_modules/
+renders/
+snapshots/

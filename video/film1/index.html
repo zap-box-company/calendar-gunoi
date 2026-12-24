@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="UTF-8">
+<script src="gsap.min.js"></script><script src="cues.js"></script>
+<style>
+@font-face{font-family:'Black';src:url('fonts/seguibl.ttf')}
+@font-face{font-family:'Bold';src:url('fonts/segoeuib.ttf')}
+@font-face{font-family:'Emo';src:url('fonts/seguiemj.ttf')}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#070B14}
+#root{position:relative;width:100%;height:100%;overflow:hidden;font-family:'Black','Emo';color:#fff}
+.sc{position:absolute;inset:0;opacity:0;overflow:hidden}
+svg.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.t{position:absolute;left:70px;width:940px;text-align:center;text-transform:uppercase;line-height:1.14;text-shadow:0 6px 24px #000}
+.t span{display:block}
+.y{color:#FFD54A}
+</style></head><body>
+<div id="root" data-composition-id="film1" data-width="1080" data-height="1920" data-start="0" data-duration="42" data-fps="30"></div>
+<script>
+const {S,END}=window.CUES, root=document.getElementById('root');
+const svg=(inner)=>`<svg class="full" viewBox="0 0 1080 1920">${inner}</svg>`;
+const G=(id,x,y,s,inner)=>`<g transform="translate(${x} ${y}) scale(${s})"><g id="${id}">${inner}</g></g>`;
+const DEFS=`<svg width="0" height="0" style="position:absolute"><defs>
+<pattern id="plaid" width="56" height="56" patternUnits="userSpaceOnUse"><rect width="56" height="56" fill="#7B3F61"/><rect width="18" height="56" fill="#4E6E9E" opacity=".65"/><rect height="18" width="56" fill="#4E6E9E" opacity=".65"/><rect x="36" width="4" height="56" fill="#E8D9A8"/><rect y="36" height="4" width="56" fill="#E8D9A8"/></pattern>
+<linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A0" stop-opacity=".55"/><stop offset="1" stop-color="#FFD54A" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".35" stop-color="#FFD54A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD54A" stop-opacity="0"/></radialGradient>
+<radialGradient id="rglow"><stop offset="0" stop-color="#FF6A5A"/><stop offset=".35" stop-color="#E5392F" stop-opacity=".7"/><stop offset="1" stop-color="#E5392F" stop-opacity="0"/></radialGradient>
+<radialGradient id="fg"><stop offset="0" stop-color="#8AA0BC" stop-opacity=".42"/><stop offset="1" stop-color="#5E7188" stop-opacity="0"/></radialGradient>
+<linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B4E78"/><stop offset=".55" stop-color="#F2A65A"/><stop offset="1" stop-color="#FFE3A3"/></linearGradient>
+</defs></svg>`;
+function slipper(){return `<ellipse cx="0" cy="8" rx="112" ry="30" fill="#14502A"/><path d="M-105 0 Q-105 -62 -20 -66 Q95 -70 110 -12 Q112 6 90 8 L-90 8 Q-105 8 -105 0Z" fill="#43A047"/><path d="M-30 -62 Q55 -84 92 -36 Q40 -10 -20 -20Z" fill="#66BB6A"/><circle cx="62" cy="-42" r="16" fill="#C8EDC4"/>`}
+// origin = between feet; height ~520
+function hero(id,o={}){const sl=x=>`<g transform="translate(${x} -14) scale(${x<0?-1:1} 1)">${slipper()}</g>`;
+return `<path d="M-62 -130 L-72 -30 M62 -130 L72 -30" stroke="#E8B48E" stroke-width="42" stroke-linecap="round"/>
+<ellipse cx="-74" cy="-20" rx="46" ry="24" fill="#E8B48E"/>${o.oneSlipper?'':`<g id="${id}-slL">${sl(-92)}</g>`}${sl(92)}
+<path d="M-150 -110 Q-190 -330 -80 -390 L80 -390 Q190 -330 150 -110 Q0 -75 -150 -110Z" fill="url(#plaid)" stroke="#2E1830" stroke-width="6"/>
+<path d="M-60 -388 L0 -270 L60 -388" fill="#E8D9A8"/><path d="M-160 -225 Q0 -195 160 -225" stroke="#E8D9A8" stroke-width="24" fill="none"/>
+<g id="${id}-armL"><path d="M-135 -335 Q-215 -270 -190 -190" stroke="#7B3F61" stroke-width="54" fill="none" stroke-linecap="round"/><circle cx="-188" cy="-180" r="30" fill="#E8B48E"/></g>
+<g id="${id}-armR"><path d="M135 -335 Q215 -270 190 -190" stroke="#7B3F61" stroke-width="54" fill="none" stroke-linecap="round"/><circle cx="188" cy="-180" r="30" fill="#E8B48E"/></g>
+<circle cx="0" cy="-465" r="115" fill="#F0C2A0"/>
+<path d="M-112 -495 Q-150 -600 -75 -570 Q-80 -640 -10 -588 Q30 -650 55 -578 Q130 -615 100 -540 Q150 -530 112 -490 Q60 -560 -10 -550 Q-70 -555 -112 -495Z" fill="#4A2F22"/>
+<g id="${id}-eyes"><circle cx="-42" cy="-475" r="${o.wide?34:27}" fill="#fff"/><circle cx="42" cy="-475" r="${o.wide?34:27}" fill="#fff"/><circle cx="-40" cy="-472" r="11" fill="#111"/><circle cx="40" cy="-472" r="11" fill="#111"/></g>
+<path d="M-75 ${o.wide?-528:-515} q32 -18 64 ${o.wide?-6:4} M75 ${o.wide?-528:-515} q-32 -18 -64 ${o.wide?-6:4}" stroke="#3A241A" stroke-width="13" fill="none" stroke-linecap="round"/>
+<ellipse cx="0" cy="-437" rx="20" ry="16" fill="#E0A080"/><path d="M0 -418 Q-30 -432 -58 -402 Q-28 -400 0 -410 Q28 -400 58 -402 Q30 -432 0 -418Z" fill="#4A2F22"/>`}
+// origin = bottom center; height ~300
+function bin(id,col,dark){return `<circle cx="-70" cy="-14" r="22" fill="#111"/><circle cx="70" cy="-14" r="22" fill="#111"/>
+<path d="M-100 -250 L100 -250 L82 -22 L-82 -22Z" fill="${col}" stroke="#8A94A6" stroke-width="6"/>
+<circle cx="-34" cy="-170" r="24" fill="#fff"/><circle cx="34" cy="-170" r="24" fill="#fff"/><circle cx="-32" cy="-166" r="11" fill="#111"/><circle cx="32" cy="-166" r="11" fill="#111"/>
+<g id="${id}-lid"><path d="M-118 -250 Q-110 -300 0 -302 Q110 -300 118 -250Z" fill="${dark}" stroke="#8A94A6" stroke-width="6"/></g>`}
+// front view truck, origin bottom center, 880 x 1000
+function truck(id){const eye=x=>`<g transform="translate(${x} -430)"><circle r="190" fill="url(#glow)" class="${id}-glow"/><g id="${id}-eye${x<0?'L':'R'}"><circle r="84" fill="#FFD54A" stroke="#9AA6B8" stroke-width="14"/><circle class="pupil" r="30" fill="#7A4A00"/><circle cx="-22" cy="-24" r="14" fill="#fff"/></g>
+<clipPath id="${id}c${x<0?0:1}"><circle r="91"/></clipPath><g clip-path="url(#${id}c${x<0?0:1})"><rect class="${id}-lid" x="-95" y="-285" width="190" height="190" fill="#5B6678" stroke="#9AA6B8" stroke-width="8"/></g></g>`;
+let teeth='';for(let i=0;i<9;i++){const x=-216+i*48;teeth+=`<path d="M${x} -270 l24 62 l24 -62Z M${x} -60 l24 -62 l24 62Z" fill="#F4F1E4"/>`}
+return `<rect x="-470" y="-190" width="100" height="190" rx="24" fill="#111722"/><rect x="370" y="-190" width="100" height="190" rx="24" fill="#111722"/>
+<path d="M-440 -110 L-440 -840 Q-430 -990 -270 -1000 L270 -1000 Q430 -990 440 -840 L440 -110Z" fill="#1D2738" stroke="#4A5A76" stroke-width="12"/>
+<rect x="-390" y="-920" width="780" height="330" rx="60" fill="#0D1524" stroke="#5E7188" stroke-width="10"/>
+<g id="${id}-browL"><path d="M-350 -640 L-70 -730" stroke="#9AA6B8" stroke-width="34" stroke-linecap="round"/></g><g id="${id}-browR"><path d="M350 -640 L70 -730" stroke="#9AA6B8" stroke-width="34" stroke-linecap="round"/></g>
+<rect x="-400" y="-560" width="800" height="270" rx="80" fill="#26324A"/>${eye(-290)}${eye(290)}
+<g id="${id}-mouth"><rect x="-240" y="-290" width="480" height="250" rx="40" fill="#05070C" stroke="#9AA6B8" stroke-width="14"/><g id="${id}-teeth">${teeth}</g><path id="${id}-shut" d="M-220 -215 H220 M-220 -165 H220 M-220 -115 H220" stroke="#5E7188" stroke-width="22"/></g>
+<g id="${id}-smile" opacity="0"><rect x="-245" y="-295" width="490" height="262" rx="44" fill="#1D2738"/><path d="M-210 -240 Q0 -20 210 -240 Q0 -170 -210 -240Z" fill="#05070C" stroke="#FFD54A" stroke-width="14" stroke-linejoin="round"/><ellipse cx="0" cy="-125" rx="62" ry="24" fill="#FF8A80"/><ellipse cx="-300" cy="-270" rx="62" ry="32" fill="#FF8A80" opacity=".7"/><ellipse cx="300" cy="-270" rx="62" ry="32" fill="#FF8A80" opacity=".7"/></g>
+<rect x="-450" y="-40" width="900" height="50" rx="20" fill="#39465C"/>`}
+function houses(y,col){let h='';[[-40,260,200],[250,230,260],[520,300,190],[860,260,240]].forEach(([x,w,ht],i)=>{h+=`<path d="M${x} ${y} v-${ht} l${w/2} -110 l${w/2} 110 v${ht}Z" fill="${col}"/><rect x="${x+w/2-30}" y="${y-ht+50}" width="60" height="60" fill="${i==1?'#3A4660':'#1B2436'}"/>`});for(let x=0;x<1080;x+=54)h+=`<rect x="${x}" y="${y-90}" width="22" height="90" rx="10" fill="${col}"/>`;return h+`<rect x="0" y="${y}" width="1080" height="${1920-y}" fill="#0B111E"/>`}
+const fog=(id,y,n)=>{let f=`<g id="${id}">`;for(let i=-2;i<6;i++)f+=`<ellipse cx="${i*320+n*70}" cy="${y+(i&1)*40}" rx="330" ry="95" fill="url(#fg)"/>`;return f+'</g>'};
+const cone=(id,x,y)=>`<g transform="translate(${x} ${y})"><path id="${id}" d="M-30 0 L-420 1100 L420 1100 L30 0Z" fill="url(#cone)" style="mix-blend-mode:screen"/></g>`;
+const T=(id,top,size,html,cls='')=>`<div class="t ${cls}" id="${id}" style="top:${top}px;font-size:${size}px">${html}</div>`;
+const rows=[["🐣","Boboc la Pubelă",0],["🥉","Ucenic de Tomberon",100],["🟡","Maestru al Sacului Galben",300],["🧹","Gunoierul Străzii",700],["🏅","Gunoierul Satului",1200],["👑","Gunoierul Suprem",2000]];
+let steps='';rows.forEach(([e,n,p],i)=>{const y=1445-i*170,top=i==5;
+steps+=`<div id="r${i}" style="position:absolute;left:${70+(top?0:i*12)}px;top:${y}px;width:${top?800:760}px;height:150px;border-radius:28px;background:${top?'#FFD54A':'#1E2A40'};color:${top?'#1B1B1B':'#fff'};border:5px solid #FFD54A;display:flex;align-items:center;padding:0 24px;gap:20px"><div style="font:${top?76:60}px 'Emo'">${e}</div><div style="line-height:1.15"><div style="font-size:${top?58:44}px;white-space:nowrap">${n}</div><div style="font:36px 'Bold';opacity:.85">${p} puncte</div></div></div>`});
+const scenes=[
+// 0+1 share the signature scene
+svg(`${houses(1420,'#111A2B')}${fog('fa',1250,0)}${fog('fb',1420,1)}${fog('fc',1620,2)}
+<g id="truckwrap"><g id="truckscale">${truck('tA')}</g></g>${cone('coneL',366,1280)}${cone('coneR',714,1280)}
+<g id="win" opacity="0"><rect x="790" y="640" width="230" height="190" rx="14" fill="#FFD54A" stroke="#6B4A2A" stroke-width="12"/><g transform="translate(905 1225) scale(1)"><circle cx="-42" cy="-475" r="34" fill="#fff" stroke="#111" stroke-width="5"/><circle cx="42" cy="-475" r="34" fill="#fff" stroke="#111" stroke-width="5"/><circle cx="-40" cy="-470" r="10" fill="#111"/><circle cx="40" cy="-470" r="10" fill="#111"/></g></g>`)
++T('t1',300,124,'<span>El a uitat</span><span class="y">o dată.</span>')+T('t2a',270,140,'Ora 6:00.')+T('t2b',430,170,'Vine.','y'),
+// 3
+svg(`<g id="st3">${houses(1400,'#16213A')}</g>${fog('fd',1300,1)}${G('b3',260,1500,1.15,`<g transform="rotate(-20)">${bin('b3','#15181D','#23272E')}</g>`)}${G('h3',640,1500,1.15,`<g transform="rotate(9)">${hero('h3',{wide:1,oneSlipper:0})}</g>`)}
+<path d="M380 1270 L450 1285" stroke="#E8B48E" stroke-width="34" stroke-linecap="round"/>${fog('fe',1520,0)}<g id="fly3" opacity="0"><g id="fly3s">${slipper()}</g></g>`)
++T('t3a',290,130,'În papuci.')+T('t3b',470,128,'Prea târziu.','y'),
+// 4
+svg(`${houses(1420,'#111A2B')}<g id="tail"><circle cx="790" cy="1180" r="120" fill="url(#rglow)"/><circle cx="960" cy="1180" r="120" fill="url(#rglow)"/></g>${fog('ff',1250,2)}
+<circle cx="420" cy="1300" r="520" fill="url(#fg)"/>${G('h4',330,1520,1.2,hero('h4',{oneSlipper:1}))}${G('b4',650,1520,1.25,`<g id="b4lean">${bin('b4','#15181D','#23272E')}<circle cx="-50" cy="-285" r="1"/></g>`)}
+<g id="mus"><ellipse cx="-12" cy="-10" rx="16" ry="9" fill="#cfe" opacity=".8"/><ellipse cx="12" cy="-10" rx="16" ry="9" fill="#cfe" opacity=".8"/><ellipse rx="14" ry="11" fill="#fff"/></g>`)
++T('t4',290,112,'<span>Încă o</span><span>săptămână.</span><span class="y">Împreună.</span>'),
+// 5
+T('t5',560,148,'<span>Niciodată</span><span class="y">din nou.</span>')+`<div id="t5s" class="t" style="top:1010px;font:52px 'Bold';text-transform:none;color:#9FB0C8">Săptămâna următoare, 20:00</div>`,
+// 6
+svg(`<circle id="pglow" cx="540" cy="1330" r="520" fill="url(#fg)"/>${G('h6',540,2070,1.35,hero('h6',{wide:1}))}<g id="phone" transform="translate(0 150)"><rect x="440" y="1490" width="200" height="330" rx="34" fill="#111722" stroke="#9AA6B8" stroke-width="8"/><rect x="458" y="1512" width="164" height="270" rx="18" fill="#BFE3FF"/></g>`)
++`<div id="card" style="position:absolute;left:70px;top:330px;width:940px;background:#fff;color:#181D18;border-radius:44px;padding:44px;font-family:'Bold','Emo';box-shadow:0 0 90px rgba(190,225,255,.5)">
+<div style="font:66px/1.2 'Black'">Ai scos gunoiul?</div>
+<div style="font-size:56px;line-height:1.28;margin-top:20px">😄 Pune-ți papucii. Misiunea „Poarta” începe acum.</div>
+<div style="font-size:40px;line-height:1.35;margin-top:24px;color:#5C6359">🗑️ Menajer + Biodeșeu – Pubelă neagră + Pubelă maro</div>
+<div style="display:flex;gap:24px;margin-top:34px;font-size:48px;text-align:center"><div id="btnDa" style="flex:1;background:#2E7D32;color:#fff;border-radius:60px;padding:18px 0">Da</div><div style="flex:1.4;border:5px solid #D5DBD2;color:#2E7D32;border-radius:60px;padding:13px 0">Snooze 30 min</div></div></div>`,
+// 7
+`<div id="s7a" class="sc">${svg(`<rect width="1080" height="1920" fill="#10182A"/><circle cx="540" cy="1000" r="560" fill="url(#fg)"/><g id="leg7"><path d="M430 300 L520 1010" stroke="#E8B48E" stroke-width="190" stroke-linecap="round"/></g><g transform="translate(560 1100) scale(3.4)">${slipper()}</g>`)}</div>
+<div id="s7b" class="sc">${svg(`<rect width="1080" height="1920" fill="#10182A"/><rect x="190" y="300" width="700" height="1500" rx="250" fill="url(#plaid)"/><g id="belt"><rect x="150" y="940" width="780" height="130" fill="#E8D9A8"/><circle cx="540" cy="1005" r="100" fill="#CDB97C"/><path d="M500 1060 l-90 280 M580 1060 l90 280" stroke="#E8D9A8" stroke-width="60" stroke-linecap="round"/></g>`)}</div>
+<div id="s7c" class="sc">${svg(`<rect width="1080" height="1920" fill="#10182A"/><circle cx="540" cy="900" r="560" fill="url(#fg)"/><rect x="150" y="900" width="780" height="100" rx="50" fill="#9AA6B8"/><g id="hand7"><path d="M540 1800 L540 1080" stroke="#7B3F61" stroke-width="240" stroke-linecap="round"/><rect x="390" y="850" width="300" height="270" rx="110" fill="#F0C2A0"/><path d="M460 870 v140 M540 865 v150 M620 870 v140" stroke="#D89C78" stroke-width="14" stroke-linecap="round"/></g>`)}</div>
+<div id="s7d" class="sc">${svg(`<rect width="1080" height="1920" fill="url(#dawn)"/><rect y="1450" width="1080" height="470" fill="#2A3040"/><rect x="60" y="650" width="90" height="820" fill="#5A3A24"/><rect x="930" y="650" width="90" height="820" fill="#5A3A24"/><g id="gate7"><path d="M150 800 h390 v650 h-390Z M220 800 v650 M320 800 v650 M420 800 v650" fill="#8A5A36" stroke="#3A2416" stroke-width="12"/></g><g id="gate7r"><path d="M540 800 h390 v650 h-390Z M660 800 v650 M760 800 v650 M860 800 v650" fill="#8A5A36" stroke="#3A2416" stroke-width="12"/></g>`)}</div>
+<div id="s7e" class="sc">${svg(`<rect width="1080" height="1920" fill="url(#dawn)"/><rect y="1450" width="1080" height="470" fill="#2A3040"/><rect x="60" y="850" width="90" height="620" fill="#5A3A24"/><rect x="930" y="850" width="90" height="620" fill="#5A3A24"/>${G('b7a',370,1490,1.6,bin('b7a','#15181D','#23272E'))}${G('b7b',720,1490,1.6,bin('b7b','#795548','#5D4037'))}`)}</div>`
++T('t7',330,170,'+15 puncte','y')+`<div id="da7" style="position:absolute;left:340px;top:830px;width:400px;font-size:90px;text-align:center;background:#2E7D32;border-radius:80px;padding:20px 0;line-height:1.2">Da</div><div id="finger" style="position:absolute;left:560px;top:940px;font:150px 'Emo'">👆</div>`,
+// 8
+svg(`<rect width="1080" height="1920" fill="url(#dawn)"/>${houses(1400,'#5B4A52')}${fog('fg8',1300,1)}<g id="truck8">${G('t8g',640,1450,.86,truck('tB'))}</g>
+<path id="arm8" d="M1015 1100 Q1075 1280 960 1420" stroke="#9AA6B8" stroke-width="44" fill="none" stroke-linecap="round"/>
+<g id="lift">${G('b8a',760,1560,.85,bin('b8a','#15181D','#23272E'))}${G('b8b',950,1560,.85,bin('b8b','#795548','#5D4037'))}</g>
+${G('h8',200,1660,.8,hero('h8'))}<g transform="translate(350 1510)"><path d="M-40 -40 h80 l-8 90 h-64Z" fill="#fff"/><path d="M40 -20 q34 10 -4 40" stroke="#fff" stroke-width="12" fill="none"/><path id="steam" d="M-12 -55 q-22 -28 0 -54 q22 -28 0 -54" stroke="#fff" stroke-width="9" fill="none" opacity=".7"/></g>`)
++T('t8',285,118,'<span>Pubela era</span><span>la poartă.</span>'),
+// 9
+`<div style="position:absolute;inset:0;background:linear-gradient(#10182E,#070B14)"></div><div id="sun" style="position:absolute;left:190px;top:330px;width:700px;height:700px;border-radius:50%;background:radial-gradient(#FFE3A3,rgba(242,166,90,.5) 40%,rgba(242,166,90,0) 70%)"></div>
+<div id="cam">${steps}${svg(`${fog('fh',1700,0)}<g id="hop">${G('h9',0,0,.27,hero('h9',{wide:0}))}</g>`)}</div>`+T('t9',262,86,'<span>Multe pubele</span><span>mai târziu...</span>'),
+// 10
+`<div style="position:absolute;inset:0;background:linear-gradient(#2E7D32,#0C2A17)"></div>
+<img src="icon-512.png" style="position:absolute;left:410px;top:340px;width:260px;height:260px;border-radius:56px">
+<div class="t" style="top:660px;font-size:104px;text-transform:none"><span>Program</span><span>Gunoi Sâncraiu</span></div>
+<div class="t" style="top:930px;font:50px 'Bold';text-transform:none">Sâncraiu de Mureș și Nazna</div>
+<div style="position:absolute;left:290px;top:1040px;width:500px;background:#fff;color:#0C2A17;border-radius:70px;font-size:56px;text-align:center;padding:24px 0">Pe Google Play</div>
+<div class="t y" id="l1" style="top:1250px;font-size:64px;text-transform:none">Program 2027 inclus</div>
+<div class="t y" id="l2" style="top:1220px;font-size:76px;text-transform:none"><span>Trimite-l vecinului</span><span>în papuci.</span></div>
+<div class="t" style="top:1500px;font:38px 'Bold';text-transform:none;opacity:.85">Aplicație neoficială</div>`
++svg(`<g id="fall"><g transform="rotate(14)">${slipper()}</g></g>`)];
+root.innerHTML=DEFS+scenes.map((h,i)=>`<div class="sc" id="sc${i}">${h}</div>`).join('');
+
+const tl=gsap.timeline({paused:true});
+const $=s=>document.querySelector(s);
+const show=(sel,t)=>tl.set(sel,{opacity:1},t), hide=(sel,t)=>tl.set(sel,{opacity:0},t);
+const starts=[S[0],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[9]];
+starts.forEach((t,i)=>{show('#sc'+i,t);if(i<starts.length-1)hide('#sc'+i,starts[i+1])});
+const ft=(s,a,b,t)=>tl.fromTo(s,a,Object.assign({immediateRender:false},b),t);
+const pop=(s,t,d=.25)=>{tl.set(s,{opacity:0},0);tl.fromTo(s,{opacity:0,scale:1.35},{opacity:1,scale:1,duration:d,ease:'power3.out',immediateRender:false},t)};
+// scrolling fog
+[['#fa',40],['#fb',90],['#fc',160],['#fd',-160],['#fe',-300],['#ff',30],['#fg8',50],['#fh',40]].forEach(([s,v],i)=>{const sc=[0,0,0,1,1,2,6,7][i],a=starts[sc],b=starts[sc+1];ft(s,{x:0},{x:v*(b-a)*(sc==1?.6:1),duration:b-a,ease:'none'},a)});
+// signature: truck
+const A=S[1];
+gsap.set('#truckwrap',{x:540,y:1538});gsap.set('#truckscale',{scale:.6,svgOrigin:'0 0'});
+tl.set('.tA-lid',{y:190},0).set('.tA-glow',{opacity:0},0);
+tl.set('#truckwrap',{opacity:0},0).set('#truckwrap',{opacity:1},.1);
+ft('.tA-lid',{y:190},{y:0,duration:.15},.1);tl.to('.tA-glow',{opacity:1,duration:.2},.1);
+tl.to('.tA-lid',{y:190,duration:.12},.3).to('.tA-lid',{y:0,duration:.13},.44);
+ft('#coneL',{rotation:55,opacity:0,svgOrigin:'0 0'},{rotation:-8,opacity:1,duration:.5,svgOrigin:'0 0'},.35);
+ft('#coneR',{rotation:-55,opacity:0,svgOrigin:'0 0'},{rotation:8,opacity:1,duration:.5,svgOrigin:'0 0'},.35);
+tl.set('#t1',{clipPath:'inset(0 50% 0 50%)'},0);ft('#t1',{clipPath:'inset(0 50% 0 50%)'},{clipPath:'inset(0 0% 0 0%)',duration:.4},.35);
+hide('#t1',A);pop('#t2a',A+.15);pop('#t2b',A+2.0);
+ft('#truckwrap',{y:1538},{y:1840,duration:3.4,ease:'power2.in'},A+.2);ft('#truckscale',{scale:.6},{scale:1.22,svgOrigin:'0 0',duration:3.4,ease:'power2.in'},A+.2);
+// cones follow the headlights
+ft('#coneL',{x:0,y:0},{x:-182,y:35,duration:3.4,ease:'power2.in'},A+.2);ft('#coneR',{x:0,y:0},{x:182,y:35,duration:3.4,ease:'power2.in'},A+.2);
+tl.set('#tA-teeth',{scaleY:.1,opacity:0,svgOrigin:'0 -165'},0);
+tl.to('#tA-shut',{opacity:0,duration:.2},A+2.2).to('#tA-teeth',{opacity:1,scaleY:1,duration:.3,svgOrigin:'0 -165'},A+2.2);
+tl.to('#win',{opacity:1,duration:.2},A+1.2);tl.to('#win',{opacity:0,duration:.4},A+2.8);
+[[14,-8],[-12,10],[10,12],[-14,-6],[8,-10],[-9,7],[11,-5],[-7,9],[6,-6],[-4,4],[0,0]].forEach(([x,y],i)=>tl.set('#sc0',{x,y},A+3.1+i*.05));
+// scene 3
+const B=S[2];
+ft('#st3',{x:0},{x:120,duration:2.8,ease:'none'},B);
+for(let i=0;i<9;i++)ft('#h3',{y:0},{y:-34,duration:.15,yoyo:true,repeat:1,ease:'power1.out'},B+i*.3);
+ft('#b3',{x:0,rotation:0},{x:34,rotation:5,duration:.3,yoyo:true,repeat:9,svgOrigin:'0 0'},B);
+tl.set('#fly3',{opacity:1},B+2.2);tl.set('#h3-slL',{opacity:0},B+2.2);ft('#fly3',{x:535,y:1470},{x:200,y:860,duration:1.0,ease:'power2.out'},B+2.2);tl.to('#fly3',{x:150,y:900,duration:.8},B+3.2);
+ft('#fly3s',{rotation:0,scale:1,svgOrigin:'0 0'},{rotation:700,scale:2,duration:1.8,svgOrigin:'0 0',ease:'power1.out'},B+2.2);
+pop('#t3a',B+.3);pop('#t3b',B+2.4);
+// scene 4
+const C=S[3];
+ft('#tail',{opacity:1},{opacity:.12,duration:3.2},C+.3);
+ft('#b4',{rotation:0},{rotation:-9,duration:1.2,svgOrigin:'0 0'},C+.8);
+ft('#b4-lid',{rotation:0},{rotation:-38,duration:.8,svgOrigin:'-118 -250',ease:'bounce.out'},C+1.4);
+[[640,900],[420,840],[300,960],[380,800],[520,880],[330,930],[370,905]].forEach(([x,y],i,a)=>{if(i)ft('#mus',{x:a[i-1][0],y:a[i-1][1]},{x,y,duration:.55,ease:'sine.inOut'},C+(i-1)*.55)});
+pop('#t4',C+.2);
+// scene 5
+const D=S[4];
+ft('#t5',{y:-1100},{y:0,duration:.35,ease:'bounce.out'},D+.05);ft('#t5s',{opacity:0},{opacity:1,duration:.3},D+.9);tl.set('#t5s',{opacity:0},0);
+// scene 6
+const E=S[5];
+ft('#card',{y:1200,opacity:0},{y:0,opacity:1,duration:.4,ease:'back.out(1.2)'},E+.2);
+ft('#pglow',{opacity:0},{opacity:1,duration:.4},E);
+ft('#h6-eyes',{scaleY:.1,svgOrigin:'0 -475'},{scaleY:1,duration:.2,svgOrigin:'0 -475'},E+.35);
+// scene 7
+const F=S[6];
+['a','b','c','d','e'].forEach((k,i)=>{show('#s7'+k,F+i*.5);if(i<4)hide('#s7'+k,F+(i+1)*.5)});
+ft('#leg7',{y:-520,x:-60},{y:0,x:0,duration:.35},F);
+ft('#belt',{scaleX:1.35,transformOrigin:'50% 50%'},{scaleX:.94,duration:.3,transformOrigin:'50% 50%'},F+.55);
+ft('#hand7',{y:700},{y:0,duration:.3},F+1.0);
+ft('#gate7',{scaleX:1,svgOrigin:'150 800'},{scaleX:.25,duration:.45,svgOrigin:'150 800'},F+1.52);ft('#gate7r',{scaleX:1,svgOrigin:'930 800'},{scaleX:.25,duration:.45,svgOrigin:'930 800'},F+1.52);
+ft('#b7a',{y:-900},{y:0,duration:.3,ease:'power2.in'},F+2.0);ft('#b7b',{y:-900},{y:0,duration:.3,ease:'power2.in'},F+2.12);
+pop('#t7',F+2.1);tl.set(['#da7','#finger'],{opacity:0},0);tl.set(['#da7','#finger'],{opacity:1},F+2.3);
+ft('#finger',{x:120,y:200},{x:-30,y:0,duration:.3},F+2.3);ft('#da7',{scale:1},{scale:.9,duration:.1,yoyo:true,repeat:1},F+2.62);
+// scene 8
+const H=S[7];
+tl.set('.tB-lid',{y:45},0).set('#tB-shut',{opacity:0},0).set('#arm8',{opacity:0},0);
+ft('#truck8',{x:900},{x:0,duration:1.1,ease:'power4.out'},H);
+ft('#t8g',{rotation:-4,svgOrigin:'0 0'},{rotation:0,duration:.5,svgOrigin:'0 0',ease:'elastic.out(1,.4)'},H+.9);
+// soft face
+tl.to('#tB-browL',{rotation:-34,y:-50,duration:.5,svgOrigin:'-210 -685'},H+1.7).to('#tB-browR',{rotation:34,y:-50,duration:.5,svgOrigin:'210 -685'},H+1.7);
+tl.to('#tB-mouth',{opacity:0,duration:.3},H+1.9).to('#tB-smile',{opacity:1,duration:.3},H+1.9).to('.tB-lid',{y:0,duration:.3},H+1.9);
+tl.to('#truck8 .pupil',{scale:1.9,fill:'#3A2400',transformOrigin:'50% 50%',duration:.4},H+1.9);
+tl.to('#arm8',{opacity:1,duration:.2},H+2.8);ft('#lift',{y:0},{y:-105,duration:1.6,ease:'sine.inOut'},H+3.0);ft('#arm8',{y:0},{y:-105,duration:1.6,ease:'sine.inOut'},H+3.0);
+ft('#steam',{y:10,opacity:.2},{y:-30,opacity:.8,duration:1,yoyo:true,repeat:4},H);
+pop('#t8',H+1.0);
+// scene 9
+const I=S[8];
+rows.forEach((r,i)=>{tl.set('#r'+i,{opacity:0},0);ft('#r'+i,{opacity:0,x:-120},{opacity:1,x:0,duration:.25},I+i*.85)});
+rows.forEach((r,i)=>{const y=1445-i*170+145,x=955;
+ if(!i){tl.set('#hop',{x,y},I)}else{tl.to('#hop',{x,duration:.35,ease:'none'},I+i*.85-.3).to('#hop',{keyframes:{y:[y+170,y-90,y]},duration:.35,ease:'none'},I+i*.85-.3)}});
+ft('#cam',{y:-420},{y:0,duration:4.2,ease:'sine.inOut'},I);
+ft('#sun',{y:600,opacity:0},{y:0,opacity:1,duration:2,ease:'sine.out'},I+3.4);
+ft('#r5',{scale:1},{scale:1.05,duration:.25,yoyo:true,repeat:1},I+4.55);
+// card
+const J=S[9];
+tl.set('#l2',{opacity:0},0);hide('#l1',J+3.1);show('#l2',J+3.1);
+tl.set('#fall',{x:640,y:-300},0);ft('#fall',{x:700,y:-300,rotation:-250},{x:632,y:352,rotation:0,duration:.6,ease:'power2.in'},J+2.6);
+tl.to('#fall',{scaleY:.8,duration:.08,yoyo:true,repeat:1},J+3.2);
+tl.set({},{},END);
+window.__timelines=window.__timelines||{};window.__timelines['film1']=tl;
+</script></body></html>
