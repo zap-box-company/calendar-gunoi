@@ -51,7 +51,6 @@ Nu mai uita să scoți pubela! Calendar Gunoi îți arată când se ridică guno
 • Buton „Am scos-o” – nu mai primești mementoul de dimineață
 • Sâmbetele fără ridicare a ambalajelor, marcate clar
 • Widget pe ecranul principal al telefonului
-• Export în Google Calendar
 • Programul se actualizează automat
 • Română și engleză, temă deschisă și închisă
 
@@ -79,7 +78,6 @@ Never forget the bins again! Calendar Gunoi shows when waste is collected on you
 • “It's out” button – skip the morning reminder
 • Saturdays without packaging collection clearly marked
 • Home-screen widget
-• Google Calendar export
 • Schedule updates automatically
 • Romanian and English, light and dark theme
 
