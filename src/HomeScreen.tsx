@@ -1,7 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  Alert,
   AppState,
   Linking,
   Modal,
@@ -11,7 +10,6 @@ import {
   SectionList,
   StyleSheet,
   Text,
-  ToastAndroid,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,7 +18,6 @@ import { availableUpdate } from './appUpdate';
 import { PLAY_URL } from './config';
 import { DateKey, Pickup, Schedule, WASTE_TYPES, WasteType, daysBetween, fromKey, toKey } from './data/schedule';
 import { Street, scheduleFor, sectorNumber, useData } from './data/sectors';
-import { openIcs, saveIcs, shareIcs } from './ics';
 import {
   Lang,
   fullDate,
@@ -58,11 +55,6 @@ function buildEntries(schedule: Schedule, filter: WasteType | null, today: DateK
       ? []
       : schedule.exceptions.filter((d) => d >= today).map((date) => ({ kind: 'exception', date }));
   return [...pickups, ...exceptions].sort((a, b) => a.date.localeCompare(b.date));
-}
-
-function notify(message: string) {
-  if (Platform.OS === 'android') ToastAndroid.show(message, ToastAndroid.SHORT);
-  else Alert.alert(message);
 }
 
 interface Props {
@@ -107,22 +99,6 @@ export default function HomeScreen({ theme, settings, reminders, street, onChang
   const game = useGame();
   const { points, streak } = game.state ? score(game.state.log, schedule, today) : { points: 0, streak: 0 };
   const rank = rankOf(points);
-
-  const runExport = useCallback(
-    async (action: 'open' | 'save' | 'share') => {
-      setMenuOpen(false);
-      const input = { lang, street, times };
-      track('ics_export', { action });
-      try {
-        if (action === 'open') await openIcs(input);
-        if (action === 'share') await shareIcs(input);
-        if (action === 'save' && (await saveIcs(input))) notify(strings(lang).savedIcs);
-      } catch {
-        notify(strings(lang).exportFailed);
-      }
-    },
-    [lang, street, times],
-  );
 
   const sections = useMemo(() => {
     const entries = buildEntries(schedule, filter, today);
@@ -279,16 +255,8 @@ export default function HomeScreen({ theme, settings, reminders, street, onChang
             )}
           </View>
         )}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: insets.bottom + 100 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: insets.bottom + 24 }}
       />
-
-      {/* Butonul de export */}
-      <Pressable
-        onPress={() => runExport('open')}
-        style={({ pressed }) => [styles.fab, { bottom: insets.bottom + 20, opacity: pressed ? 0.85 : 1 }]}
-      >
-        <Text style={styles.fabText}>📅  {s.exportButton}</Text>
-      </Pressable>
 
       <GameModal theme={theme} lang={lang} points={points} streak={streak} visible={gameOpen} onClose={() => setGameOpen(false)} />
       <Diploma
@@ -317,9 +285,6 @@ export default function HomeScreen({ theme, settings, reminders, street, onChang
               [
                 ['street', `📍  ${s.changeStreet}`, onChangeStreet],
                 ['settings', `⚙️  ${s.settings}`, onOpenSettings],
-                ['open', `📅  ${s.openInCalendar}`, () => runExport('open')],
-                ['save', `💾  ${s.saveIcs}`, () => runExport('save')],
-                ['share', `📤  ${s.shareIcs}`, () => runExport('share')],
               ] as const
             ).map(([key, label, action]) => (
               <Pressable
@@ -694,20 +659,6 @@ function makeStyles(t: Theme) {
     exceptionTitle: { fontSize: 14, fontWeight: '700', color: t.onErrorContainer },
     exceptionDate: { fontSize: 12, color: t.onErrorContainer, marginTop: 2 },
 
-    fab: {
-      position: 'absolute',
-      right: 16,
-      backgroundColor: t.primaryContainer,
-      borderRadius: 18,
-      paddingHorizontal: 20,
-      paddingVertical: 16,
-      elevation: 6,
-      shadowColor: '#000',
-      shadowOpacity: 0.2,
-      shadowRadius: 10,
-      shadowOffset: { width: 0, height: 4 },
-    },
-    fabText: { fontSize: 15, fontWeight: '700', color: t.onPrimaryContainer },
 
     tipCard: { borderWidth: 1, borderColor: t.primaryContainer },
     funnyCard: { borderWidth: 1, borderColor: t.primaryContainer },

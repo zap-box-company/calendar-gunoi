@@ -43,12 +43,6 @@ interface Strings {
   all: string;
   empty: string;
   exception: string;
-  exportButton: string;
-  openInCalendar: string;
-  saveIcs: string;
-  shareIcs: string;
-  savedIcs: string;
-  exportFailed: string;
   channelName: string;
   eveTitle: () => string;
   morningTitle: () => string;
@@ -196,12 +190,6 @@ const ro: Strings = {
   all: 'Toate',
   empty: 'Nu există ridicări de afișat pentru această selecție.',
   exception: 'NU se ridică deșeuri din ambalaje',
-  exportButton: 'Export Google Calendar',
-  openInCalendar: 'Deschide în calendar',
-  saveIcs: 'Salvează fișierul .ics',
-  shareIcs: 'Trimite fișierul .ics',
-  savedIcs: 'Fișierul .ics a fost salvat',
-  exportFailed: 'Exportul nu a reușit',
   channelName: 'Ridicări deșeuri',
   eveTitle: () => 'Ai scos gunoiul?',
   morningTitle: () => 'Ai scos gunoiul?',
@@ -348,12 +336,6 @@ const en: Strings = {
   all: 'All',
   empty: 'No pickups to show for this selection.',
   exception: 'NO packaging waste collection',
-  exportButton: 'Export Google Calendar',
-  openInCalendar: 'Open in calendar',
-  saveIcs: 'Save .ics file',
-  shareIcs: 'Share .ics file',
-  savedIcs: 'The .ics file was saved',
-  exportFailed: 'Export failed',
   channelName: 'Waste pickups',
   eveTitle: () => 'Have you put the bins out?',
   morningTitle: () => 'Have you put the bins out?',
