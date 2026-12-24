@@ -56,7 +56,7 @@ Nu mai uita să scoți pubela! Calendar Gunoi îți arată când se ridică guno
 
 Fără cont, fără reclame, fără date personale. Funcționează și fără internet.
 
-Aplicația este realizată de un locuitor al comunei. Datele provin din „Calendar colectare deșeuri 2026” publicat de Primăria Sâncraiu de Mureș la adresa de mai sus. Pentru informații oficiale sau modificări de program, consultați site-ul Primăriei.
+Aplicația este realizată de un locuitor al comunei. Datele provin din „Calendar colectare deșeuri 2026” publicat de Primăria Sâncraiu de Mureș la adresa de mai sus. Programul 2027 provine de la operatorul Sylevy Cleaning (https://sylevycleaning.ro/servicii/colectare-deseuri/programe-de-colectare/pdf/). Pentru informații oficiale sau modificări de program, consultați site-ul Primăriei.
 
 ## Texte – engleză
 
@@ -83,7 +83,7 @@ Never forget the bins again! Calendar Gunoi shows when waste is collected on you
 
 No account, no ads, no personal data. Works offline.
 
-The app is made by a local resident. The data comes from the "Calendar colectare deșeuri 2026" published by the Sâncraiu de Mureș town hall at the address above. For official information or schedule changes, check the town hall's website.
+The app is made by a local resident. The data comes from the "Calendar colectare deșeuri 2026" published by the Sâncraiu de Mureș town hall at the address above. The 2027 schedule comes from the operator Sylevy Cleaning (https://sylevycleaning.ro/servicii/colectare-deseuri/programe-de-colectare/pdf/). For official information or schedule changes, check the town hall's website.
 
 ## Siguranța datelor (Data safety)
 

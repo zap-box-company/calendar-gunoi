@@ -294,7 +294,7 @@ const ro: Strings = {
   scheduleChangedTitle: '📅 Programul de ridicare s-a schimbat',
   scheduleChangedText: (st) => `Datele pentru ${st} s-au actualizat. Mementourile sunt deja reprogramate.`,
   sourceNote:
-    'Aplicație neoficială, realizată de un locuitor al comunei; nu reprezintă Primăria, operatorul de salubritate sau vreo instituție publică. Sursa datelor: calendarul de colectare 2026 publicat de Primăria Sâncraiu de Mureș.',
+    'Aplicație neoficială, realizată de un locuitor al comunei; nu reprezintă Primăria, operatorul de salubritate sau vreo instituție publică. Sursa datelor: calendarul de colectare 2026 publicat de Primăria Sâncraiu de Mureș și calendarul 2027 al operatorului Sylevy Cleaning.',
   officialSource: 'Sursa oficială: calendarul Primăriei',
 };
 
@@ -440,7 +440,7 @@ const en: Strings = {
   scheduleChangedTitle: '📅 The pickup schedule changed',
   scheduleChangedText: (st) => `The dates for ${st} were updated. Your reminders are already rescheduled.`,
   sourceNote:
-    'Unofficial app made by a local resident; it does not represent the town hall, the waste collection operator or any government entity. Data source: the 2026 collection calendar published by the Sâncraiu de Mureș town hall.',
+    'Unofficial app made by a local resident; it does not represent the town hall, the waste collection operator or any government entity. Data source: the 2026 collection calendar published by the Sâncraiu de Mureș town hall and the 2027 calendar of the operator Sylevy Cleaning.',
   officialSource: 'Official source: town hall calendar',
 };
 
