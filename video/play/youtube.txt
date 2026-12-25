@@ -1,0 +1,19 @@
+TITLU
+Program Gunoi Sâncraiu – prezentarea aplicației
+
+DESCRIERE
+Program Gunoi Sâncraiu îți arată ce deșeuri se ridică de pe strada ta din Sâncraiu de Mureș și Nazna și în ce zi.
+
+• Alegi strada o singură dată
+• Vezi următoarea ridicare și toate ridicările programate
+• Filtrezi lista după tipul de deșeuri
+• Primești mementouri cu o zi înainte și în ziua ridicării
+
+Aplicație neoficială. Nu reprezintă Primăria Sâncraiu de Mureș, operatorul de salubritate sau vreo instituție publică.
+Sursa oficială a programului: https://sancraiums.ro/program-de-colectare-deseuri-sancraiu-de-mures/
+
+SETĂRI YOUTUBE
+Public sau Nelistat, încorporare permisă, fără restricție de vârstă, monetizare oprită.
+
+LINK PENTRU PLAY CONSOLE ("Preview video")
+https://www.youtube.com/watch?v=ID   (fără &t= sau ?si=)

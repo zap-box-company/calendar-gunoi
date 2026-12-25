@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="UTF-8">
+<script src="gsap.min.js"></script><script src="cues.js"></script>
+<style>
+@font-face{font-family:'Black';src:url('fonts/seguibl.ttf')}
+@font-face{font-family:'Bold';src:url('fonts/segoeuib.ttf')}
+@font-face{font-family:'Emo';src:url('fonts/seguiemj.ttf')}
+@font-face{font-family:'Ui';font-weight:400;src:url('fonts/segoeui.ttf')}
+@font-face{font-family:'Ui';font-weight:600;src:url('fonts/seguisb.ttf')}
+@font-face{font-family:'Ui';font-weight:700 900;src:url('fonts/segoeuib.ttf')}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#050B07}
+#root{position:relative;width:100%;height:100%;overflow:hidden;font-family:'Black','Emo';color:#fff}
+.abs,.bg{position:absolute;inset:0}
+#bg1{background:linear-gradient(#2E7D32,#0C2A17);opacity:0;overflow:hidden}
+#sweep{position:absolute;left:-700px;top:-300px;width:460px;height:2600px;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent)}
+#phone{perspective:1800px}
+#push,#drift,#shake{position:absolute;inset:0;transform-origin:540px 1177px}
+#bezel{position:absolute;left:108px;top:452px;width:864px;height:1450px;border-radius:70px;background:#0A0A0A;box-shadow:0 40px 90px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.22)}
+#screen{position:absolute;left:18px;top:18px;width:828px;height:1414px;border-radius:52px;overflow:hidden;background:#000}
+#content{position:absolute;inset:0;filter:brightness(1)}
+.pg{position:absolute;inset:0;overflow:hidden;background:#F6FBF4;transform:translateX(828px)}
+#p0{transform:none}
+.shot{position:absolute;left:0;top:-57.5px;width:828px}
+.ring{position:absolute;border:6px solid #FFD54A;border-radius:24px;opacity:0}
+.lift{position:absolute;opacity:0;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.h{position:absolute;left:70px;top:240px;width:940px;text-align:center;font-size:72px;line-height:1.12;text-shadow:0 6px 24px rgba(0,0,0,.6);opacity:0}
+.h span{display:block;white-space:nowrap}
+.y{color:#FFD54A}
+/* recreated app screens, in dp */
+.dp{position:absolute;left:0;top:0;width:360px;height:615px;transform:scale(2.3);transform-origin:0 0;font-family:'Ui','Emo';color:#181D18;line-height:1.3}
+.head{position:absolute;left:0;top:0;width:360px;height:67px;background:url(shots/h4.png) 0 -25px/360px 640px;z-index:5}
+.view{position:absolute;left:0;top:67px;width:360px;height:548px;overflow:hidden}
+.list{position:absolute;left:0;top:0;width:360px;padding:8px 16px}
+.chips{display:flex;gap:8px;margin:10px 0 4px;white-space:nowrap;width:max-content}
+.chip{position:relative;border:1px solid #D5DBD2;border-radius:10px;padding:7px 12px;font-size:13px;background:#fff}
+.chip.on{background:#C8EDC4;border-color:#C8EDC4;font-weight:700}
+.month{font-size:14px;font-weight:700;color:#2E7D32;padding:8px 0}
+.card{position:relative;height:84px;background:#fff;border-radius:20px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.18);display:flex;align-items:center}
+.card i{position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:20px 0 0 20px}
+.circ{flex:none;width:48px;height:48px;border-radius:24px;margin-left:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.txt{padding:12px;flex:1;min-width:0;white-space:nowrap}
+.txt b{display:block;font-size:16px;font-weight:600}.txt u{display:block;text-decoration:none;font-size:13px;color:#5C6359}.txt s{display:block;text-decoration:none;font-size:12px}
+.pill{flex:none;margin-right:12px;font-size:11px;font-weight:600;background:#E5EAE3;border-radius:12px;padding:4px 10px}
+.exc{background:#FFDAD6;color:#410002;border-radius:20px;padding:16px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+</style></head><body>
+<div id="root" data-composition-id="play" data-width="1080" data-height="1920" data-start="0" data-duration="30" data-fps="30"></div>
+<script>
+const {S,END}=window.CUES, root=document.getElementById('root');
+const shot=n=>`<img class="shot" src="shots/${n}.png">`;
+const ring=(cls,x,y,w,h)=>`<div class="ring ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>`;
+// region in source px, left/top in canvas px
+const lift=(id,img,x,y,w,h,left,top,r,inner='',k=1.4)=>`<div id="${id}" class="lift" style="left:${left}px;top:${top}px;width:${w*k}px;height:${h*k}px;border-radius:${r*k}px;background:url(shots/${img}) ${-x*k}px ${-y*k}px/${720*k}px ${1280*k}px">${inner}</div>`;
+/* screen A: list 2027 */
+const KIND={
+  h:['Menajer + Biodeșeu','Pubelă neagră + Pubelă maro','#2B2F33','#6D4C41','url(shots/h4.png) -36px -531.5px/360px 640px',''],
+  p:['Plastic și Metal','Sac galben / Sac verde','#FDD835','#43A047','url(shots/h4.png) -36px -428px/360px 640px',''],
+  c:['Hârtie și Carton','Sac albastru','#1E88E5','#0D47A1','linear-gradient(135deg,#1E88E5,#0D47A1)','📦'],
+  g:['Sticlă','Sac transparent','#B0BEC5','#ECEFF1','linear-gradient(135deg,#B0BEC5,#ECEFF1)','🍾']};
+const card=(k,date,pill,extra='',id='')=>{const [t,c,a,b,bg,em]=KIND[k];return `<div class="card"${id?` id="${id}"`:''}><i style="background:linear-gradient(${a},${b})"></i><div class="circ" style="background:${bg}">${em}</div><div class="txt"><b>${t}</b><u>${c}</u><s>${date}</s></div><div class="pill">${pill}</div>${extra}</div>`};
+const month=m=>`<div class="month">${m} 2027</div>`;
+const all=month('Ianuarie')+card('c','Sâmbătă, 2 ianuarie','Mâine')+card('h','Luni, 4 ianuarie','în 3 zile')+card('p','Sâmbătă, 9 ianuarie','în 8 zile')+card('h','Luni, 11 ianuarie','în 10 zile')+card('c','Sâmbătă, 16 ianuarie','în 15 zile')+card('h','Luni, 18 ianuarie','în 17 zile')+card('g','Miercuri, 20 ianuarie','în 19 zile');
+const glassOnly=month('Ianuarie')+card('g','Miercuri, 20 ianuarie','în 19 zile')+`<div class="exc"><span style="font-size:20px">⚠️</span><div style="flex:1"><div style="font-size:14px;font-weight:700">NU se ridică deșeuri din ambalaje</div><div style="font-size:12px">Sâmbătă, 30 ianuarie</div></div><div class="pill">în 29 de zile</div></div>`+month('Februarie')+card('g','Miercuri, 17 februarie','în 47 de zile')+month('Martie')+card('g','Miercuri, 17 martie','în 75 de zile')+month('Aprilie')+card('g','Miercuri, 21 aprilie','în 110 zile');
+const screenA=`<div class="dp"><div class="head"></div><div class="view"><div class="list" id="list">
+<div style="font-size:20px;font-weight:700">Ridicări programate</div><div style="font-size:13px;color:#5C6359">până la 27 decembrie 2027</div>
+<div class="chips" id="chips"><div class="chip on" id="chAll">Toate</div><div class="chip">🗑️ Menajer + Biodeșeu</div><div class="chip">♻️ Plastic și Metal</div><div class="chip">📦 Hârtie și Carton</div><div class="chip" id="chG">🍾 Sticlă</div></div>
+<div id="vAll">${all}</div><div id="vG" style="display:none">${glassOnly}</div></div></div></div>`;
+
+const home=`<div style="position:absolute;inset:0;background:#F6FBF4">
+<img src="shots/h1.png" style="position:absolute;left:0;top:-358.8px;width:828px">
+<div style="position:absolute;left:0;top:901.6px;width:828px;height:512.4px;background:url(shots/h2.png) 0 -448.5px/828px 1472px"></div>
+<div style="position:absolute;left:0;top:0;width:828px;height:157.5px;background:url(shots/h1.png) 0 -57.5px/828px 1472px"></div></div>`;
+const pages=[home,
+  shot('pick')+ring('r-save',37,1264,754,123)+'<div id="press" style="position:absolute;left:37px;top:1264px;width:754px;height:123px;border-radius:24px;background:#000;opacity:0"></div>',
+  screenA,shot('set')];
+const remR=[[191,868,120,68],[327,868,118,68],[461,868,118,68],[66,952,118,68],[191,1174,120,68],[327,1174,118,68],[461,1174,118,68],[60,1034,584,64]];
+const lifts=lift('lHero','h1.png',32,473,656,611,81,795,56,ring('r-bag',62,354,795,160)+ring('r-cd',62,553,582,178))
+ +lift('lStreet','pick.png',32,583,656,97,81,1071,28,ring('r-st',8,8,902,120))
+ +lift('lRem','set.png',48,820,624,430,103,900,24,remR.map(([x,y,w,h],i)=>ring('rh'+i,(x-48)*1.4-4,(y-820)*1.4-4,w*1.4+8,h*1.4+8)).join(''));
+
+const Y=s=>`<em class="y" style="font-style:normal">${s}</em>`;
+const H=(id,a,b)=>`<div class="h" id="${id}"><span>${a}</span><span>${b}</span></div>`;
+const heads=H('h1',`Vezi ${Y('ce se ridică')}`,`și în ${Y('ce zi.')}`)
+ +H('h2',`Alegi ${Y('strada')}`,'o singură dată.')
+ +H('h3',`Toate ${Y('ridicările')}`,'programate.')
+ +H('h4','Filtrezi lista',`după ${Y('tipul de deșeuri.')}`)
+ +H('h5','Te anunță',`cu o zi ${Y('înainte.')}`)
+ +H('h6','Și în ziua',Y('ridicării.'))
+ +H('h7','Se opresc când',`confirmi cu ${Y('„Da”.')}`);
+
+const T='position:absolute;left:70px;width:940px;text-align:center;line-height:1.14;text-shadow:0 6px 24px #000';
+const end=`<div id="end" class="abs" style="opacity:0;background:linear-gradient(#2E7D32,#0C2A17)">
+<img src="icon-512.png" style="position:absolute;left:430px;top:560px;width:220px;height:220px;border-radius:48px">
+<div style="${T};top:830px;font-size:92px">Program<br>Gunoi Sâncraiu</div>
+<div style="${T};top:1070px;font:46px 'Bold'">Sâncraiu de Mureș și Nazna</div>
+<div style="${T};top:1140px;font:38px 'Bold';opacity:.85">Aplicație neoficială</div></div>`;
+
+root.innerHTML=`<div id="bg1" class="bg" style="opacity:1"><div id="sweep"></div></div>
+<div id="phone" class="abs"><div id="push"><div id="drift"><div id="bezel"><div id="screen">${pages.map((h,i)=>`<div class="pg" id="p${i}">${h}</div>`).join('')}</div></div></div></div></div>
+${lifts}${heads}
+<div id="tag" style="position:absolute;left:0;width:1080px;top:1765px;text-align:center"><span style="display:inline-block;font:30px 'Bold';background:rgba(0,0,0,.55);border-radius:40px;padding:12px 30px">Exemplu: Str. Digului, sectorul 1</span></div>
+${end}`;
+
+const tl=gsap.timeline({paused:true});
+const ft=(s,a,b,t)=>tl.fromTo(s,a,Object.assign({immediateRender:false},b),t);
+const show=(sel,t)=>tl.set(sel,{opacity:1},t), hide=(sel,t)=>tl.set(sel,{opacity:0},t);
+const fade=(s,t,d=.25)=>ft(s,{opacity:0},{opacity:1,duration:d},t);
+const text=(s,a,b)=>{ft(s,{opacity:0,y:30},{opacity:1,y:0,duration:.35,ease:'power2.out'},a);hide(s,b)};
+const draw=(s,a,b)=>{ft(s,{opacity:0,scale:1.12},{opacity:1,scale:1,duration:.3,ease:'power2.out'},a);if(b)hide(s,b)};
+const DIM='brightness(0.45) blur(3px)', LIT='brightness(1) blur(0px)';
+const raise=(id,a,b,d=.35)=>{ft(id,{opacity:0,scale:.82},{opacity:1,scale:1,duration:.45,ease:'power3.out'},a);ft('#push',{filter:LIT},{filter:DIM,duration:.45},a);
+  ft(id,{opacity:1,scale:1},{opacity:0,scale:.82,duration:d,ease:'power2.in'},b);ft('#push',{filter:DIM},{filter:LIT,duration:d},b)};
+const slide=(a,b,t)=>{ft('#p'+a,{x:0},{x:-828,duration:.4,ease:'power2.inOut'},t-.2);ft('#p'+b,{x:828},{x:0,duration:.4,ease:'power2.inOut'},t-.2)};
+
+// frame 0 is complete: caption, hero lift and tag visible, phone dimmed
+tl.set(['#h1','#lHero'],{opacity:1},0).set('#push',{filter:DIM},0);
+tl.fromTo('#drift',{rotationY:-2},{rotationY:2,duration:7.5,ease:'sine.inOut',yoyo:true,repeat:3},0);
+ft('#sweep',{x:0},{x:2200,duration:30,ease:'none'},0);
+slide(0,1,S[1]);slide(1,2,S[2]);slide(2,3,S[3]);
+
+// 1: next pickup; the lift leaves with the page
+ft('#lHero',{scale:1},{scale:1.02,duration:5.6,ease:'sine.inOut'},0);
+draw('.r-bag',1.0,3.2);draw('.r-cd',3.4,5.6);
+ft('#lHero',{x:0},{x:-1080,duration:.4,ease:'power2.inOut'},S[1]-.2);
+ft('#push',{filter:DIM},{filter:LIT,duration:.25},S[1]+.2);
+hide('#lHero',S[1]+.2);hide('#tag',5.7);hide('#h1',5.8);
+// 2: street
+text('#h2',6.1,10.8);raise('#lStreet',6.6,9.0);draw('.r-st',6.9);
+draw('.r-save',9.5,10.7);tl.set('#press',{opacity:.15},10.2).set('#press',{opacity:0},10.4);
+// 3: list
+text('#h3',11.1,14.5);text('#h4',14.6,17.8);
+ft('#list',{y:0},{y:-183,duration:1.2,ease:'sine.inOut'},11.5);ft('#list',{y:-183},{y:0,duration:1.2,ease:'sine.inOut'},12.9);
+ft('#chips',{x:0},{x:()=>-Math.max(0,document.getElementById('chips').scrollWidth-328),duration:.6,ease:'sine.inOut'},14.0);
+ft('#chG',{scale:1},{scale:.95,duration:.1,yoyo:true,repeat:1},14.8);
+tl.set('#vAll',{display:'none'},14.9).set('#vG',{display:'block'},14.9).set('#chAll',{backgroundColor:'#fff',borderColor:'#D5DBD2',fontWeight:400},14.9).set('#chG',{backgroundColor:'#C8EDC4',borderColor:'#C8EDC4',fontWeight:700},14.9);
+// 4: reminders
+text('#h5',18.1,20.9);text('#h6',21.0,23.4);text('#h7',23.5,25.8);
+raise('#lRem',18.4,25.7,.2);
+[[18.9,19.3],[19.3,19.7],[19.7,20.1],[20.1,20.9],[21.2,21.7],[21.7,22.2],[22.2,23.3],[23.6,25.6]].forEach(([a,b],i)=>draw('.rh'+i,a,b));
+// 5: end card
+fade('#end',25.9,.3);
+tl.set({},{},END);
+window.__timelines=window.__timelines||{};window.__timelines['play']=tl;
+</script></body></html>

@@ -12,6 +12,7 @@ fs.mkdirSync(out, { recursive: true });
 const TRAILER = 'Citește în română, ca un narator de trailer de acțiune: voce foarte gravă, dramatică, rar.';
 const SOAP = 'Citește în română, ca într-o telenovelă exagerată.';
 const LUX = 'Citește în română, ca un prezentator elegant la lansarea unui telefon de lux: calm, sigur, foarte serios, cu pauze scurte. Fără să râzi.';
+const CALM = 'Citește în română ca un narator de prezentare de produs: calm, clar, natural, ritm moderat. Fără dramatism și fără umor.';
 // [fișier, voce, indicație, replică]
 const lines = [
   ['f1-01', 'Algenib', TRAILER, 'El a uitat... o dată.'],
@@ -46,6 +47,12 @@ const lines = [
   ['f3-06', 'Charon', `${LUX} Cu mândrie.`, 'Glume incluse. Preț: zero lei.'],
   ['f3-07', 'Charon', `${LUX} Finalul grandios.`, 'Scoți gunoiul la timp și urci în rang. Până la Gunoierul Suprem.'],
   ['f3-08', 'Charon', `${LUX} Cald.`, 'Program Gunoi Sâncraiu. Gratuit, pe Google Play.'],
+  ['play-01', 'Charon', CALM, 'Vezi ce se ridică de pe strada ta și în ce zi.'],
+  ['play-02', 'Charon', CALM, 'Alegi strada o singură dată.'],
+  ['play-03', 'Charon', CALM, 'Ai toate ridicările programate și le filtrezi după tipul de deșeuri.'],
+  ['play-04', 'Charon', CALM, 'Primești mementouri cu o zi înainte și în ziua ridicării.'],
+  ['play-05', 'Charon', CALM, 'Se opresc când confirmi.'],
+  ['play-06', 'Charon', CALM, 'Program Gunoi Sâncraiu. Aplicație neoficială.'],
 ];
 
 const wav = (pcm, rate) => {
