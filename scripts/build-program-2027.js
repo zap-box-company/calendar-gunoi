@@ -7,6 +7,7 @@ const { formatProgram } = require('./format-program');
 
 const programPath = path.join(__dirname, '..', 'docs', 'program.json');
 const program = JSON.parse(fs.readFileSync(programPath, 'utf8'));
+const before = JSON.stringify(program.sectors);
 
 // Ambalaje (sâmbăta) și sticlă (o miercuri pe lună), comune pentru toată comuna.
 // Metalul se ridică în aceleași zile cu plasticul.
@@ -51,6 +52,21 @@ if (!byId['zona4-caprioarei']) {
     years: { 2026: byId.zona4.years[2026], 2027: zone5 },
     notes: [zone5Note],
   });
+  program.version += 1;
+  program.updated = new Date().toISOString().slice(0, 10);
+}
+
+// Mutări anunțate de primărie pe Facebook: ambalajele de sâmbătă se ridică duminică.
+const moved = [
+  { date: '2026-12-27', type: 'plastic', ro: 'Mutată de sâmbătă, 26 decembrie', en: 'Moved from Saturday, 26 December' },
+  { date: '2027-01-03', type: 'paper', ro: 'Mutată de sâmbătă, 2 ianuarie', en: 'Moved from Saturday, 2 January' },
+];
+for (const s of program.sectors) {
+  s.years[2026].plastic[12] = [12, 27];
+  s.years[2027].paper[1] = [3, 16];
+  s.notes = [...s.notes.filter((n) => !moved.some((m) => m.date === n.date && m.type === n.type)), ...moved];
+}
+if (JSON.stringify(program.sectors) !== before) {
   program.version += 1;
   program.updated = new Date().toISOString().slice(0, 10);
 }
