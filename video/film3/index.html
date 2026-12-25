@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="UTF-8">
+<script src="gsap.min.js"></script><script src="cues.js"></script>
+<style>
+@font-face{font-family:'Black';src:url('fonts/seguibl.ttf')}
+@font-face{font-family:'Bold';src:url('fonts/segoeuib.ttf')}
+@font-face{font-family:'Emo';src:url('fonts/seguiemj.ttf')}
+@font-face{font-family:'Ui';font-weight:400;src:url('fonts/segoeui.ttf')}
+@font-face{font-family:'Ui';font-weight:600;src:url('fonts/seguisb.ttf')}
+@font-face{font-family:'Ui';font-weight:700 900;src:url('fonts/segoeuib.ttf')}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#050B07}
+#root{position:relative;width:100%;height:100%;overflow:hidden;font-family:'Black','Emo';color:#fff}
+.abs,.bg{position:absolute;inset:0}
+#bg0{background:radial-gradient(circle at 50% 55%,#1C3A26 0,#050B07 62%)}
+#bg1{background:linear-gradient(#2E7D32,#0C2A17);opacity:0;overflow:hidden}
+#sweep{position:absolute;left:-700px;top:-300px;width:460px;height:2600px;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent)}
+#phone{perspective:1800px}
+#push,#drift,#shake{position:absolute;inset:0;transform-origin:540px 1177px}
+#bezel{position:absolute;left:108px;top:452px;width:864px;height:1450px;border-radius:70px;background:#0A0A0A;box-shadow:0 40px 90px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.22)}
+#screen{position:absolute;left:18px;top:18px;width:828px;height:1414px;border-radius:52px;overflow:hidden;background:#000}
+#content{position:absolute;inset:0;filter:brightness(1)}
+.pg{position:absolute;inset:0;overflow:hidden;background:#F6FBF4;transform:translateX(828px)}
+#p0{transform:none}
+.shot{position:absolute;left:0;top:-57.5px;width:828px}
+#glass{position:absolute;left:-500px;top:-200px;width:240px;height:1900px;transform:rotate(20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+.ring{position:absolute;border:6px solid #FFD54A;border-radius:24px;opacity:0}
+.tap{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:#fff;opacity:0;box-shadow:0 0 0 3px rgba(0,0,0,.25)}
+.rip{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:6px solid #fff;opacity:0}
+.dp .tap,.dp .rip{width:30px;height:30px;margin:-15px 0 0 -15px}
+.dp .tap{box-shadow:0 0 0 1.3px rgba(0,0,0,.25)}
+.dp .rip{border-width:2.6px}
+.lift{position:absolute;opacity:0;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.h{position:absolute;left:70px;top:240px;width:940px;text-align:center;font-size:72px;line-height:1.12;text-shadow:0 6px 24px rgba(0,0,0,.6);opacity:0}
+.h span{display:block;white-space:nowrap}
+.y{color:#FFD54A}
+/* recreated app screens, in dp */
+.dp{position:absolute;left:0;top:0;width:360px;height:615px;transform:scale(2.3);transform-origin:0 0;font-family:'Ui','Emo';color:#181D18;line-height:1.3}
+.head{position:absolute;left:0;top:0;width:360px;height:67px;background:url(shots/h4.png) 0 -25px/360px 640px;z-index:5}
+.view{position:absolute;left:0;top:67px;width:360px;height:548px;overflow:hidden}
+.list{position:absolute;left:0;top:0;width:360px;padding:8px 16px}
+.chips{display:flex;gap:8px;margin:10px 0 4px;white-space:nowrap;width:max-content}
+.chip{position:relative;border:1px solid #D5DBD2;border-radius:10px;padding:7px 12px;font-size:13px;background:#fff}
+.chip.on{background:#C8EDC4;border-color:#C8EDC4;font-weight:700}
+.month{font-size:14px;font-weight:700;color:#2E7D32;padding:8px 0}
+.card{position:relative;height:84px;background:#fff;border-radius:20px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.18);display:flex;align-items:center}
+.card i{position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:20px 0 0 20px}
+.circ{flex:none;width:48px;height:48px;border-radius:24px;margin-left:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.txt{padding:12px;flex:1;min-width:0;white-space:nowrap}
+.txt b{display:block;font-size:16px;font-weight:600}.txt u{display:block;text-decoration:none;font-size:13px;color:#5C6359}.txt s{display:block;text-decoration:none;font-size:12px}
+.pill{flex:none;margin-right:12px;font-size:11px;font-weight:600;background:#E5EAE3;border-radius:12px;padding:4px 10px}
+.exc{background:#FFDAD6;color:#410002;border-radius:20px;padding:16px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.wrap{overflow:hidden;height:0}
+.note{position:relative;margin:0 16px;background:#fff;border-radius:24px;padding:12px 16px;height:98px;overflow:hidden}
+.note .app{display:flex;align-items:center;gap:6px;font-size:12px;color:#5C6359}
+.note .app img{width:20px;height:20px;border-radius:5px}
+.note b{display:block;font-size:15px;margin-top:2px}
+.note p{font-size:13px}
+.more{font-size:12.5px;margin-top:6px;opacity:0}
+.btns{display:flex;gap:10px;margin-top:8px;text-align:center;font-size:13px;font-weight:700}
+.btns>div{position:relative;border-radius:20px;padding:7px 0}
+</style></head><body>
+<div id="root" data-composition-id="film3" data-width="1080" data-height="1920" data-start="0" data-duration="41" data-fps="30"></div>
+<script>
+const {S,END}=window.CUES, root=document.getElementById('root');
+const shot=n=>`<img class="shot" src="shots/${n}.png">`;
+const ring=(cls,x,y,w,h)=>`<div class="ring ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>`;
+const tapEl=(id,x,y)=>`<div class="rip" id="${id}r" style="left:${x}px;top:${y}px"></div><div class="tap" id="${id}" style="left:${x}px;top:${y}px"></div>`;
+// region in source px, left/top in canvas px
+const lift=(id,img,x,y,w,h,left,top,r,inner='',k=1.4)=>`<div id="${id}" class="lift" style="left:${left}px;top:${top}px;width:${w*k}px;height:${h*k}px;border-radius:${r*k}px;background:url(shots/${img}) ${-x*k}px ${-y*k}px/${720*k}px ${1280*k}px">${inner}</div>`;
+
+/* screen A: list 2027 */
+const KIND={
+  h:['Menajer + Biodeșeu','Pubelă neagră + Pubelă maro','#2B2F33','#6D4C41','url(shots/h4.png) -36px -531.5px/360px 640px',''],
+  p:['Plastic și Metal','Sac galben / Sac verde','#FDD835','#43A047','url(shots/h4.png) -36px -428px/360px 640px',''],
+  c:['Hârtie și Carton','Sac albastru','#1E88E5','#0D47A1','linear-gradient(135deg,#1E88E5,#0D47A1)','📦'],
+  g:['Sticlă','Sac transparent','#B0BEC5','#ECEFF1','linear-gradient(135deg,#B0BEC5,#ECEFF1)','🍾']};
+const card=(k,date,pill,extra='',id='')=>{const [t,c,a,b,bg,em]=KIND[k];return `<div class="card"${id?` id="${id}"`:''}><i style="background:linear-gradient(${a},${b})"></i><div class="circ" style="background:${bg}">${em}</div><div class="txt"><b>${t}</b><u>${c}</u><s>${date}</s></div><div class="pill">${pill}</div>${extra}</div>`};
+const month=m=>`<div class="month">${m} 2027</div>`;
+const all=month('Ianuarie')+card('c','Sâmbătă, 2 ianuarie','Mâine')+card('h','Luni, 4 ianuarie','în 3 zile')+card('p','Sâmbătă, 9 ianuarie','în 8 zile')+card('h','Luni, 11 ianuarie','în 10 zile')+card('c','Sâmbătă, 16 ianuarie','în 15 zile')+card('h','Luni, 18 ianuarie','în 17 zile')+card('g','Miercuri, 20 ianuarie','în 19 zile');
+const spark=[[36,-6],[268,6],[190,62]].map(([x,y])=>`<span class="spk" style="position:absolute;left:${x}px;top:${y}px;font-size:20px;opacity:0">✨</span>`).join('');
+const glassOnly=month('Ianuarie')+card('g','Miercuri, 20 ianuarie','în 19 zile',spark,'diva')+`<div class="exc"><span style="font-size:20px">⚠️</span><div style="flex:1"><div style="font-size:14px;font-weight:700">NU se ridică deșeuri din ambalaje</div><div style="font-size:12px">Sâmbătă, 30 ianuarie</div></div><div class="pill">în 29 de zile</div></div>`+month('Februarie')+card('g','Miercuri, 17 februarie','în 47 de zile')+month('Martie')+card('g','Miercuri, 17 martie','în 75 de zile')+month('Aprilie')+card('g','Miercuri, 21 aprilie','în 110 zile');
+const screenA=`<div class="dp"><div class="head"></div><div class="view"><div class="list" id="list">
+<div style="font-size:20px;font-weight:700">Ridicări programate</div><div style="font-size:13px;color:#5C6359">până la 27 decembrie 2027</div>
+<div class="chips" id="chips"><div class="chip on" id="chAll">Toate</div><div class="chip">🗑️ Menajer + Biodeșeu</div><div class="chip">♻️ Plastic și Metal</div><div class="chip">📦 Hârtie și Carton</div><div class="chip" id="chG">🍾 Sticlă${tapEl('tapS',34,16)}</div></div>
+<div id="vAll">${all}</div><div id="vG" style="display:none">${glassOnly}</div></div></div></div>`;
+
+/* lock screen with notifications, newest first in the DOM */
+const NOTES=[['16:00','😄 Gunoiul nu iese singur. Am întrebat.'],['18:00','😄 Vecinii au scos deja. Doar zic.'],['20:00','😄 Pubela te privește. Te judecă. Scoate-o.'],['21:00','😄 Mașina de gunoi nu are buton de snooze.']];
+const note=([h,j],i)=>`<div class="wrap" id="w${i}"><div class="note" id="n${i}"><div class="app"><img src="icon-512.png">Calendar Gunoi · ${h}</div><b>Ai scos gunoiul?</b><p>${j}</p>
+<div class="more" id="m${i}">♻️ Plastic și Metal – Sac galben / Sac verde<br>Se ridică mâine (Sâmbătă, 9 ianuarie)<br>📍 Str. Digului<div class="btns"><div style="flex:1;background:#2E7D32;color:#fff">Da${i==3?tapEl('tapD',60,17):''}</div><div style="flex:1.4;border:1px solid #D5DBD2;color:#2E7D32">Snooze 30 min</div></div></div></div></div>`;
+const lock=`<div class="dp" style="background:linear-gradient(#10251A,#050B07)"><div id="stack" style="position:absolute;left:0;top:44px;width:360px">${NOTES.map(note).reverse().join('')}</div></div>`;
+
+/* diploma + confetti */
+let seed=11;const rnd=()=>(seed=(seed*48271)%2147483647)/2147483647;
+const COL=['#FFD54A','#43A047','#1E88E5','#fff','#FF8A65'];
+const conf=Array.from({length:24},()=>`<i class="cf" style="position:absolute;left:${40+rnd()*740}px;top:${-40-rnd()*120}px;width:14px;height:22px;background:${COL[Math.floor(rnd()*5)]};opacity:0" data-y="${1000+rnd()*500}" data-r="${rnd()*720-360}"></i>`).join('');
+const diploma=`<div id="shade" class="abs" style="background:rgba(0,0,0,.65);opacity:0"></div>
+<div id="dipl" style="position:absolute;left:55px;top:250px;width:718px;opacity:0"><div style="width:312px;transform:scale(2.3);transform-origin:0 0;background:#fff;border:2px solid #2E7D32;border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-family:'Ui','Emo';color:#181D18;line-height:1.3">
+<div style="font-size:64px;line-height:1.1">🏆</div><div style="font-size:12px;color:#5C6359">DIPLOMĂ</div><div style="font-size:22px;font-weight:800">Gunoierul Suprem</div><div style="font-size:14px">Se acordă pentru curaj în fața tomberonului și 2000 de puncte.</div>
+<div style="align-self:stretch;background:#C8EDC4;border-radius:14px;padding:14px;font-size:16px;font-weight:700;color:#002204">📤 Laudă-te vecinilor</div><div style="color:#2E7D32;font-weight:600">Închide</div></div></div>${conf}`;
+
+const pages=[
+  shot('h1')+'<div id="glass"></div>',
+  shot('pick')+tapEl('tapP',414,1326),
+  shot('h1'),
+  screenA,
+  shot('set'),
+  lock,
+  shot('h1'),
+  shot('game')+[1194,1136,1078,1020].map((y,i)=>ring('rk'+i,55,1.15*(y-50),718,67)).join('')+diploma];
+
+const lifts=lift('lStreet','pick.png',32,583,656,97,81,1071,28,ring('r-st',8,8,902,120))
+ +lift('lHero','h1.png',32,473,656,611,81,880,56,ring('r-bag',62,354,795,160)+ring('r-cd',62,553,582,178))
+ +lift('lHours','set.png',48,820,624,282,103,1130,24,[[191,868,120],[327,868,118],[461,868,118],[66,952,118]].map(([x,y,w],i)=>ring('rh'+i,(x-48)*1.4-4,(y-820)*1.4-4,w*1.4+8,68*1.4+8)).join(''))
+ +lift('lJoke','h1.png',32,203,656,246,81,700,40)
+ +lift('lEarly','game.png',48,599,624,58,103,1010,16,ring('r-early',-6,-6,886,93));
+
+const H=(id,a,b=a)=>`<div class="h" id="${id}"><span>${a}</span>${b!==a?`<span id="${id}b">${b}</span>`:''}</div>`;
+const Y=s=>`<em class="y" style="font-style:normal">${s}</em>`;
+const heads=
+  H('h1','Cea mai așteptată lansare',`din ${Y('comună.*')}`)
+ +H('h2',`Îți alegi ${Y('strada.')}`,'Atât.')
+ +H('h3',`Fără ${Y('cont.')}`,`Fără ${Y('buletin.')}`)
+ +H('h4','Știi exact',`când vine ${Y('mașina.')}`)
+ +H('h5','Fără să',`întrebi ${Y('vecina.')}`)
+ +H('h6','Tot programul pe 2027.',Y('Pe culori.'))
+ +H('h7','Sticla iese o dată pe lună.',Y('Ca o divă.'))
+ +H('h8','Te anunță',`cu o zi ${Y('înainte.')}`)
+ +H('h9',`Și ${Y('insistă.')}`)
+ +H('h10',Y('Politicos.'))
+ +H('h11',`Apeși ${Y('„Da”.')}`,'Se face liniște.')
+ +H('h12','Glume incluse în preț.',`Preț: ${Y('0 lei.')}`)
+ +H('h13','Scoți gunoiul la timp,',`câștigi ${Y('puncte.')}`)
+ +H('h14','Obiectiv în viață:',Y('Gunoierul Suprem.'));
+
+const T='position:absolute;left:70px;width:940px;text-align:center;line-height:1.14;text-shadow:0 6px 24px #000';
+const end=`<div id="end" class="abs" style="opacity:0;background:linear-gradient(#2E7D32,#0C2A17)">
+<img id="icon" src="icon-512.png" style="position:absolute;left:450px;top:270px;width:180px;height:180px;border-radius:40px">
+<div style="${T};top:475px;font-size:92px">Program<br>Gunoi Sâncraiu</div>
+<div style="${T};top:698px;font:46px 'Bold'">Sâncraiu de Mureș și Nazna</div>
+<div style="${T};top:762px;font:38px 'Bold';opacity:.85">Aplicație neoficială</div>
+<div style="position:absolute;left:290px;top:835px;width:500px;background:#fff;color:#0C2A17;border-radius:70px;font-size:56px;text-align:center;padding:14px 0">Pe Google Play</div>
+<div id="l1" class="y" style="${T};top:990px;font-size:48px;white-space:nowrap;opacity:0">Gratuit. Fără reclame. Fără cont.</div>
+<div id="l2" style="${T};top:1080px;font-size:68px;opacity:0">Trimite-l vecinului<br>care uită mereu.</div></div>`;
+
+root.innerHTML=`<div id="bg0" class="bg"></div><div id="bg1" class="bg"><div id="sweep"></div></div>
+<div id="phone" class="abs"><div id="push"><div id="drift"><div id="shake"><div id="bezel"><div id="screen"><div id="content">${pages.map((h,i)=>`<div class="pg" id="p${i}">${h}</div>`).join('')}</div></div></div></div></div></div></div>
+${lifts}${heads}
+<div id="src" style="position:absolute;left:70px;width:940px;top:404px;color:rgba(255,255,255,.75);text-align:center;font:28px/1.2 'Bold';opacity:0">*Sursa: pubela.</div>
+<div id="tag" style="position:absolute;left:0;width:1080px;top:1765px;text-align:center;opacity:0"><span style="display:inline-block;font:30px 'Bold';background:rgba(0,0,0,.55);border-radius:40px;padding:12px 30px">Exemplu: Str. Digului, sectorul 1</span></div>
+${end}`;
+
+const tl=gsap.timeline({paused:true});
+const ft=(s,a,b,t)=>tl.fromTo(s,a,Object.assign({immediateRender:false},b),t);
+const show=(sel,t)=>tl.set(sel,{opacity:1},t), hide=(sel,t)=>tl.set(sel,{opacity:0},t);
+const fade=(s,t,d=.25)=>ft(s,{opacity:0},{opacity:1,duration:d},t);
+const text=(s,a,b)=>{ft(s,{opacity:0,y:30},{opacity:1,y:0,duration:.35,ease:'power2.out'},a);if(b<END)hide(s,b)};
+const draw=(s,a,b)=>{ft(s,{opacity:0,scale:1.12},{opacity:1,scale:1,duration:.3,ease:'power2.out'},a);if(b)hide(s,b)};
+const tap=(id,t)=>{ft('#'+id,{opacity:0,scale:1.4},{opacity:.6,scale:1,duration:.2},t-.1);ft('#'+id,{opacity:.6},{opacity:0,duration:.2},t+.15);ft('#'+id+'r',{opacity:.9,scale:.8},{opacity:0,scale:2.4,duration:.45},t+.1)};
+const raise=(id,a,b,d=.35)=>{ft(id,{opacity:0,scale:.82},{opacity:1,scale:1,duration:.45,ease:'power3.out'},a);ft('#push',{filter:'brightness(1) blur(0px)'},{filter:'brightness(0.45) blur(3px)',duration:.45},a);
+  ft(id,{opacity:1,scale:1},{opacity:0,scale:.82,duration:d,ease:'power2.in'},b);ft('#push',{filter:'brightness(0.45) blur(3px)'},{filter:'brightness(1) blur(0px)',duration:d},b)};
+
+// phone motion
+tl.set('#push',{filter:'brightness(1) blur(0px)'},0);
+tl.fromTo('#drift',{rotationY:-4},{rotationY:4,duration:8.75,ease:'sine.inOut',yoyo:true,repeat:3},0);
+tl.fromTo('#push',{scale:.94},{scale:1,duration:3.5,ease:'sine.inOut'},0);
+tl.set('#content',{filter:'brightness(0.22)'},0);
+ft('#content',{filter:'brightness(0.22)'},{filter:'brightness(1)',duration:.5},2.5);
+ft('#glass',{x:0},{x:1700,duration:1.1,ease:'sine.inOut'},1.2);
+ft('#bg1',{opacity:0},{opacity:1,duration:.4},S[1]-.2);
+ft('#sweep',{x:0},{x:2200,duration:31.5,ease:'none'},S[1]);
+const slide=(a,b,t)=>{ft('#p'+a,{x:0},{x:-828,duration:.4,ease:'power2.inOut'},t-.2);ft('#p'+b,{x:828},{x:0,duration:.4,ease:'power2.inOut'},t-.2)};
+slide(0,1,S[1]);slide(1,2,S[2]);slide(2,3,S[3]);slide(3,4,S[4]);
+tl.set('#p5',{x:0,opacity:0},20.3);ft('#p5',{opacity:0},{opacity:1,duration:.18},20.4);
+slide(5,6,S[5]);slide(6,7,S[6]);
+
+// headlines
+tl.set('#h1',{opacity:1},0);hide('#h1',S[1]);
+text('#src',1.6,S[1]);
+text('#h2',3.6,5.8);text('#h3',5.9,8.0);text('#h4',8.1,10.7);text('#h5',10.8,13.0);
+text('#h6',13.1,15.2);text('#h7',15.4,18.5);text('#h8',18.6,20.5);text('#h9',20.6,22.3);text('#h10',22.4,23.8);
+text('#h11',24.0,25.5);text('#h12',25.6,28.5);text('#h13',28.6,31.0);text('#h14',31.1,34.95);
+tl.set(['#h7b','#h12b'],{opacity:0},0);fade('#h7b',17.0);fade('#h12b',27.0);
+
+// 2: street
+raise('#lStreet',4.0,5.9);draw('.r-st',4.3);tap('tapP',6.4);
+// 3: next pickup
+raise('#lHero',8.5,12.55,.25);draw('.r-bag',9.3,10.8);draw('.r-cd',10.8,12.6);
+fade('#tag',8.5);hide('#tag',13.0);
+// 4: list
+ft('#list',{y:0},{y:-183,duration:1.0,ease:'sine.inOut'},13.2);ft('#list',{y:-183},{y:0,duration:1.0,ease:'sine.inOut'},14.2);
+ft('#chips',{x:0},{x:()=>-Math.max(0,document.getElementById('chips').scrollWidth-328),duration:.6,ease:'sine.inOut'},14.6);
+tap('tapS',15.3);
+tl.set('#vAll',{display:'none'},15.4).set('#vG',{display:'block'},15.4).set('#chAll',{backgroundColor:'#fff',borderColor:'#D5DBD2',fontWeight:400},15.4).set('#chG',{backgroundColor:'#C8EDC4',borderColor:'#C8EDC4',fontWeight:700},15.4);
+tl.set('#diva',{zIndex:2},17.0);
+ft('#diva',{boxShadow:'0 0 0px 0px rgba(255,213,74,0), 0 0 0px 900px rgba(0,0,0,0)'},{boxShadow:'0 0 22px 4px rgba(255,213,74,1), 0 0 0px 900px rgba(0,0,0,0.5)',duration:.4},17.0);
+document.querySelectorAll('.spk').forEach((e,i)=>ft(e,{opacity:0,scale:.2},{opacity:1,scale:1,duration:.35,ease:'power2.out'},17.1+i*.15));
+// 5: reminders
+raise('#lHours',18.8,20.25,.2);
+[19.2,19.5,19.8,20.1].forEach((t,i)=>draw('.rh'+i,t,i<3?t+.3:0));
+[20.6,21.2,21.8,22.4].forEach((t,i)=>{
+  ft('#w'+i,{height:0},{height:188,duration:.25,ease:'power2.out'},t);
+  tl.set('#n'+i,{height:180},t).set('#m'+i,{opacity:1},t);
+  if(i){ft('#w'+(i-1),{height:188},{height:106,duration:.25},t);ft('#n'+(i-1),{height:180},{height:98,duration:.25},t);hide('#m'+(i-1),t)}
+  ft('#shake',{x:0},{x:4,duration:.05,yoyo:true,repeat:3},t);
+});
+tap('tapD',23.7);
+ft('#stack',{x:0},{x:420,duration:.35,ease:'power2.in'},23.9);
+// 6: joke
+raise('#lJoke',25.8,28.0);
+// 7: game
+raise('#lEarly',29.1,31.0,.2);draw('.r-early',29.4);
+[31.2,31.5,31.8,32.1].forEach((t,i)=>draw('.rk'+i,t,i<3?t+.3:32.4));
+fade('#shade',32.4,.3);
+ft('#dipl',{opacity:0,y:420},{opacity:1,y:0,duration:.55,ease:'power3.out'},32.4);
+document.querySelectorAll('.cf').forEach((e,i)=>{tl.set(e,{opacity:1},32.5);ft(e,{y:0,rotation:0},{y:+e.dataset.y,rotation:+e.dataset.r,duration:2.0+(i%5)*.15,ease:'power1.in'},32.5)});
+// 8: end card
+ft('#phone',{y:0},{y:200,duration:.3},34.95);
+fade('#end',34.95,.25);
+ft('#icon',{scale:.7},{scale:1,duration:.4,ease:'power3.out'},35.0);
+fade('#l1',35.4,.35);text('#l2',38.0,END);
+tl.set({},{},END);
+window.__timelines=window.__timelines||{};window.__timelines['film3']=tl;
+</script></body></html>

@@ -11,6 +11,7 @@ fs.mkdirSync(out, { recursive: true });
 
 const TRAILER = 'Citește în română, ca un narator de trailer de acțiune: voce foarte gravă, dramatică, rar.';
 const SOAP = 'Citește în română, ca într-o telenovelă exagerată.';
+const LUX = 'Citește în română, ca un prezentator elegant la lansarea unui telefon de lux: calm, sigur, foarte serios, cu pauze scurte. Fără să râzi.';
 // [fișier, voce, indicație, replică]
 const lines = [
   ['f1-01', 'Algenib', TRAILER, 'El a uitat... o dată.'],
@@ -37,6 +38,14 @@ const lines = [
   ['f2-09b', 'Orus', `${SOAP} Ești un judecător blând.`, 'Ai și tu sâmbăta ta.'],
   ['f2-10', 'Leda', `${SOAP} Ești o doamnă misterioasă, în șoaptă.`, 'Și de mine ați uitat?'],
   ['f2-11', 'Charon', `${SOAP} Ești crainicul, cald.`, 'Program Gunoi Sâncraiu. Știe a cui e ziua. Pe Google Play.'],
+  ['f3-01', 'Charon', `${LUX} Solemn.`, 'Cea mai așteptată lansare din comună.'],
+  ['f3-02', 'Charon', `${LUX} Ultima propoziție sec.`, 'Îți alegi strada. Atât. Nu cerem buletinul.'],
+  ['f3-03', 'Charon', `${LUX} Finalul confidențial.`, 'Știi exact când vine mașina. Fără să întrebi vecina.'],
+  ['f3-04', 'Charon', `${LUX} Cu admirație.`, 'Sticla iese o dată pe lună. Ca o divă.'],
+  ['f3-05', 'Charon', `${LUX} Pauză înainte de „Politicos”.`, 'Te anunță cu o zi înainte. Și insistă. Politicos.'],
+  ['f3-06', 'Charon', `${LUX} Cu mândrie.`, 'Glume incluse. Preț: zero lei.'],
+  ['f3-07', 'Charon', `${LUX} Finalul grandios.`, 'Scoți gunoiul la timp și urci în rang. Până la Gunoierul Suprem.'],
+  ['f3-08', 'Charon', `${LUX} Cald.`, 'Program Gunoi Sâncraiu. Gratuit, pe Google Play.'],
 ];
 
 const wav = (pcm, rate) => {
@@ -53,13 +62,13 @@ const findAudio = (o) => {
   if (typeof o.data === 'string' && /audio/.test(o.mime_type ?? o.mimeType ?? o.type ?? '')) return o;
   for (const v of Object.values(o)) { const f = findAudio(v); if (f) return f; }
 };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
   for (const [name, voiceName, style, text] of lines) {
+    if (process.argv[2] && !name.startsWith(process.argv[2])) continue;
     const file = path.join(out, `${name}.wav`);
     if (fs.existsSync(file)) continue;
-    for (let attempt = 1; ; attempt++) {
+    {
       // Stilul stă în adnotare: tot ce e în text se citește cu voce tare.
       const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
         method: 'POST',
@@ -80,12 +89,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         const rate = Number(/rate=(\d+)/.exec(mime)?.[1] ?? 24000);
         fs.writeFileSync(file, isWav ? data : wav(data, rate));
         console.log(name, mime);
-        break;
+        continue;
       }
       const why = `${res.status} ${body.error?.message ?? JSON.stringify(body)}`.slice(0, 200);
-      console.log(name, 'încercarea', attempt, why);
-      assert(attempt < 4, `${name}: ${why}`);
-      await sleep(res.status === 429 ? 35000 : 3000);
+      console.log(name, 'eroare', why);
+      assert(res.status !== 429, 'cota atinsă (429): mă opresc'); // altă eroare: trece la replica următoare
     }
   }
 })().catch((e) => { console.error(e.message); process.exitCode = 1; });
