@@ -2,30 +2,28 @@
 
 ## 1. Textul postării principale (cu filmul de prezentare)
 
-🗑️ Ai uitat iar să scoți gunoiul? Nu mai e cazul.
+👇 Dă tag vecinului care aude camionul de gunoi și abia atunci își amintește de pubelă. 😅
 
-Am făcut o aplicație pentru noi, cei din Sâncraiu de Mureș și Nazna:
+Avem acum o aplicație pentru Sâncraiu de Mureș și Nazna: îți spune din seara dinainte ce scoți la poartă și insistă până apeși „Da”.
 
-📅 programul de ridicare 2026 și 2027, pe strada ta
-🔔 te anunță din seara dinainte, până apeși „Da”
-😄 gluma zilei
-🏆 strângi puncte până la „Gunoierul Suprem”
-
+📅 programul 2026 și 2027, pe strada ta
+🔔 memento seara și dimineața
+🏆 puncte până la „Gunoierul Suprem”
 Gratuită. Fără reclame. Fără cont.
 
 📲 Pe Google Play (Android):
 https://play.google.com/store/apps/details?id=ro.sancraiu.calendargunoi
 
-Este o inițiativă personală, neoficială: nu sunt afiliat cu primăria sau cu firma de salubrizare. Programul e preluat din calendarul publicat de primărie (2026) și de Sylevy Cleaning (2027).
+🔁 Dă share, să ajungă la toată strada. Poate scapi un vecin de alergat în papuci!
 
-👍 Dați un like și un share, să ajungă la cât mai mulți vecini.
-Dacă vedeți ceva greșit la strada voastră, scrieți-mi. 🙏
+Inițiativă personală, neoficială: nu sunt afiliat cu primăria sau cu firma de salubrizare. Programul e preluat din calendarul primăriei (2026) și al Sylevy Cleaning (2027).
 
 #SâncraiuDeMureș #Nazna #Mureș
 
 ## 2. Variantă scurtă (pentru grupuri)
 
 Vecini din Sâncraiu de Mureș și Nazna: am făcut o aplicație gratuită care vă anunță când se ridică gunoiul. Fără reclame, fără cont. E neoficială.
+👇 Dă tag unui vecin care uită gunoiul!
 📲 https://play.google.com/store/apps/details?id=ro.sancraiu.calendargunoi
 
 ## 3. Primul comentariu (îl fixezi sus)
