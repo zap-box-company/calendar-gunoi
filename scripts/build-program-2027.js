@@ -56,16 +56,6 @@ if (!byId['zona4-caprioarei']) {
   program.updated = new Date().toISOString().slice(0, 10);
 }
 
-// Mutări anunțate de primărie pe Facebook: ambalajele de sâmbătă se ridică duminică.
-const moved = [
-  { date: '2026-12-27', type: 'plastic', ro: 'Mutată de sâmbătă, 26 decembrie', en: 'Moved from Saturday, 26 December' },
-  { date: '2027-01-03', type: 'paper', ro: 'Mutată de sâmbătă, 2 ianuarie', en: 'Moved from Saturday, 2 January' },
-];
-for (const s of program.sectors) {
-  s.years[2026].plastic[12] = [12, 27];
-  s.years[2027].paper[1] = [3, 16];
-  s.notes = [...s.notes.filter((n) => !moved.some((m) => m.date === n.date && m.type === n.type)), ...moved];
-}
 // Primăria: vineri, 25 decembrie, nu se colectează; zona 5 se recuperează duminică, 27.
 const z5 = program.sectors.find((s) => s.id === 'zona5');
 const fridays = {};
