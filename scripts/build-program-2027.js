@@ -66,6 +66,18 @@ for (const s of program.sectors) {
   s.years[2027].paper[1] = [3, 16];
   s.notes = [...s.notes.filter((n) => !moved.some((m) => m.date === n.date && m.type === n.type)), ...moved];
 }
+// Primăria: vineri, 25 decembrie, nu se colectează; zona 5 se recuperează duminică, 27.
+const z5 = program.sectors.find((s) => s.id === 'zona5');
+const fridays = {};
+for (let d = new Date(Date.UTC(2026, 0, 2)); d.getUTCFullYear() === 2026; d.setUTCDate(d.getUTCDate() + 7)) {
+  (fridays[d.getUTCMonth() + 1] ||= []).push(d.getUTCDate());
+}
+fridays[12] = fridays[12].map((d) => (d === 25 ? 27 : d));
+const { residualWeekday, ...rest2026 } = z5.years[2026];
+z5.years[2026] = { residual: fridays, ...rest2026 };
+const xmas = { date: '2026-12-27', type: 'residual', ro: 'Mutată de vineri, 25 decembrie', en: 'Moved from Friday, 25 December' };
+z5.notes = [...z5.notes.filter((n) => !(n.date === xmas.date && n.type === xmas.type)), xmas];
+
 if (JSON.stringify(program.sectors) !== before) {
   program.version += 1;
   program.updated = new Date().toISOString().slice(0, 10);

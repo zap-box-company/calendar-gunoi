@@ -1,6 +1,6 @@
 {
-  "version": 13,
-  "updated": "2026-12-25",
+  "version": 14,
+  "updated": "2026-12-26",
   "analyticsKey": "A-EU-8924435110",
   "latestApp": {
     "versionCode": 13,
@@ -749,7 +749,20 @@
       ],
       "years": {
         "2026": {
-          "residualWeekday": 5,
+          "residual": {
+            "1": [2, 9, 16, 23, 30],
+            "2": [6, 13, 20, 27],
+            "3": [6, 13, 20, 27],
+            "4": [3, 10, 17, 24],
+            "5": [1, 8, 15, 22, 29],
+            "6": [5, 12, 19, 26],
+            "7": [3, 10, 17, 24, 31],
+            "8": [7, 14, 21, 28],
+            "9": [4, 11, 18, 25],
+            "10": [2, 9, 16, 23, 30],
+            "11": [6, 13, 20, 27],
+            "12": [4, 11, 18, 27]
+          },
           "paper": {
             "1": [3, 17],
             "2": [7, 21],
@@ -882,6 +895,12 @@
           "type": "paper",
           "ro": "Mutată de sâmbătă, 2 ianuarie",
           "en": "Moved from Saturday, 2 January"
+        },
+        {
+          "date": "2026-12-27",
+          "type": "residual",
+          "ro": "Mutată de vineri, 25 decembrie",
+          "en": "Moved from Friday, 25 December"
         }
       ]
     }
